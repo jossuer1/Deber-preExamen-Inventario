@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
+import 'services/ai_service.dart';
 import 'services/auth_service.dart';
 import 'services/business_service.dart';
 import 'services/inventory_service.dart';
@@ -30,6 +31,7 @@ Future<void> main() async {
         authService: SupabaseAuthService(supabase.client.auth),
         businessService: SupabaseBusinessService(supabase.client),
         inventoryService: InventoryService(supabase.client),
+        aiService: AIService(supabase.client),
       ),
     );
   } on Exception {

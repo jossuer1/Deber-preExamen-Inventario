@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../models/category.dart';
 import '../../../models/product.dart';
+import '../../../services/ai_service.dart';
 import '../../../services/inventory_service.dart';
 
 class InventoryEntryDialog extends StatefulWidget {
@@ -11,6 +12,7 @@ class InventoryEntryDialog extends StatefulWidget {
     super.key,
     required this.service,
     required this.categories,
+    this.suggestion,
   }) : product = null,
        isSale = false;
 
@@ -19,12 +21,14 @@ class InventoryEntryDialog extends StatefulWidget {
     required this.service,
     required this.product,
     required this.isSale,
-  }) : categories = const [];
+  }) : categories = const [],
+       suggestion = null;
 
   final InventoryService service;
   final List<Category> categories;
   final Product? product;
   final bool isSale;
+  final ProductSuggestion? suggestion;
 
   @override
   State<InventoryEntryDialog> createState() => _InventoryEntryDialogState();
@@ -56,6 +60,16 @@ class _InventoryEntryDialogState extends State<InventoryEntryDialog> {
   @override
   void initState() {
     super.initState();
+    if (widget.suggestion case final suggestion?) {
+      _name.text = suggestion.name ?? '';
+      _category = widget.categories
+          .where((category) => category.id == suggestion.categoryId)
+          .firstOrNull;
+      final unit = suggestion.unit;
+      if (const {'unit', 'm', 'kg', 'l', 'box', 'roll'}.contains(unit)) {
+        _unit = unit!;
+      }
+    }
     final price = widget.product?.salePrice;
     if (widget.isSale && price != null) {
       _price.text = price.toString();

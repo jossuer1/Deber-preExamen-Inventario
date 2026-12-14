@@ -7,8 +7,11 @@ import '../../../models/business.dart';
 import '../../../models/category.dart';
 import '../../../models/inventory_movement.dart';
 import '../../../models/product.dart';
+import '../../../services/ai_service.dart';
+import '../../../services/camera_service.dart';
 import '../../../services/inventory_service.dart';
 import '../../auth/auth_viewmodel.dart';
+import '../../scanner/screens/product_scanner_dialog.dart';
 import '../stock_status.dart';
 import 'inventory_entry_dialog.dart';
 
@@ -64,6 +67,25 @@ class _InventoryScreenState extends State<InventoryScreen> {
       builder: (_) => dialog,
     );
     if (refresh == true && mounted) _refresh();
+  }
+
+  Future<void> _openScanner(List<Category> categories, AIService ai) async {
+    final suggestion = await showDialog<ProductSuggestion>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => ProductScannerDialog(camera: CameraService(), ai: ai),
+    );
+    if (!mounted || suggestion == null) return;
+    if (context.read<AuthViewModel>().user?.id != widget.business.ownerId) {
+      return;
+    }
+    await _openEntry(
+      InventoryEntryDialog.product(
+        service: widget.service,
+        categories: categories,
+        suggestion: suggestion,
+      ),
+    );
   }
 
   @override
@@ -142,6 +164,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   Widget _productList(_Inventory data) {
+    final ai = context.read<AIService?>();
     final categoryNames = {
       for (final category in data.categories) category.id: category.name,
     };
@@ -172,6 +195,18 @@ class _InventoryScreenState extends State<InventoryScreen> {
             ],
           ),
         ),
+        if (ai != null && data.categories.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: OutlinedButton.icon(
+                onPressed: () => _openScanner(data.categories, ai),
+                icon: const Icon(Icons.document_scanner_outlined),
+                label: const Text('Reconocer con foto'),
+              ),
+            ),
+          ),
         if (data.products.isEmpty)
           Expanded(
             child: Center(
