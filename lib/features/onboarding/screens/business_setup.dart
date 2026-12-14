@@ -2,10 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../models/business_type.dart';
+import '../../../services/inventory_service.dart';
+import '../../auth/auth_viewmodel.dart';
+import '../../inventory/screens/inventory_screen.dart';
 import '../business_viewmodel.dart';
 
 class BusinessSetup extends StatelessWidget {
-  const BusinessSetup({super.key});
+  const BusinessSetup({super.key, this.inventoryService});
+
+  final InventoryService? inventoryService;
 
   @override
   Widget build(BuildContext context) {
@@ -19,8 +24,9 @@ class BusinessSetup extends StatelessWidget {
       return _RetryBusinessLoad(message: message);
     }
     if (model.business case final business?) {
+      final service = inventoryService;
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text('Tu negocio', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
@@ -29,6 +35,27 @@ class BusinessSetup extends StatelessWidget {
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           if (business.city case final city?) Text(city),
+          if (service != null) ...[
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: () {
+                final auth = context.read<AuthViewModel>();
+                Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => ChangeNotifierProvider.value(
+                      value: auth,
+                      child: InventoryScreen(
+                        business: business,
+                        service: service,
+                      ),
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.inventory_2_outlined),
+              label: const Text('Abrir inventario'),
+            ),
+          ],
         ],
       );
     }

@@ -2,14 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../services/business_service.dart';
+import '../../../services/inventory_service.dart';
 import '../../onboarding/business_viewmodel.dart';
 import '../../onboarding/screens/business_setup.dart';
 import '../auth_viewmodel.dart';
 
 class AuthScreen extends StatelessWidget {
-  const AuthScreen({super.key, this.businessService});
+  const AuthScreen({super.key, this.businessService, this.inventoryService});
 
   final BusinessService? businessService;
+  final InventoryService? inventoryService;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +36,9 @@ class AuthScreen extends StatelessWidget {
                             key: ValueKey(user.id),
                             create: (_) =>
                                 BusinessViewModel(service, user.id)..load(),
-                            child: const BusinessSetup(),
+                            child: BusinessSetup(
+                              inventoryService: inventoryService,
+                            ),
                           )
                         else ...[
                           Text(

@@ -5,6 +5,7 @@ import 'app.dart';
 import 'core/config/app_config.dart';
 import 'services/auth_service.dart';
 import 'services/business_service.dart';
+import 'services/inventory_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +29,7 @@ Future<void> main() async {
       SmartStockApp(
         authService: SupabaseAuthService(supabase.client.auth),
         businessService: SupabaseBusinessService(supabase.client),
+        inventoryService: InventoryService(supabase.client),
       ),
     );
   } on Exception {
