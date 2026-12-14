@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key});
+  const WelcomeScreen({super.key, this.configurationMessage});
+
+  final String? configurationMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +62,10 @@ class WelcomeScreen extends StatelessWidget {
                     color: colors.onSurfaceVariant,
                   ),
                 ),
+                if (configurationMessage case final message?) ...[
+                  const SizedBox(height: 16),
+                  Text(message, textAlign: TextAlign.center),
+                ],
               ],
             ),
           ),

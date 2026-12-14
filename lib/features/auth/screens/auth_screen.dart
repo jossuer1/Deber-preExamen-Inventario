@@ -1,0 +1,186 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../auth_viewmodel.dart';
+
+class AuthScreen extends StatelessWidget {
+  const AuthScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthViewModel>();
+    final user = auth.user;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: user == null
+                  ? const _AuthForm()
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Sesión iniciada',
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                        if (user.email case final email?) Text(email),
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          onPressed: auth.busy ? null : auth.signOut,
+                          child: Text(
+                            auth.busy ? 'Cerrando sesión…' : 'Cerrar sesión',
+                          ),
+                        ),
+                        if (auth.message case final message?)
+                          _AuthMessage(message),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AuthForm extends StatefulWidget {
+  const _AuthForm();
+
+  @override
+  State<_AuthForm> createState() => _AuthFormState();
+}
+
+class _AuthFormState extends State<_AuthForm> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _registering = false;
+
+  void _submit(AuthViewModel auth) {
+    if (auth.busy || !_formKey.currentState!.validate()) return;
+    final email = _email.text.trim();
+    if (_registering) {
+      auth.signUp(email, _password.text);
+    } else {
+      auth.signIn(email, _password.text);
+    }
+  }
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthViewModel>();
+    final theme = Theme.of(context);
+
+    return AutofillGroup(
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Icon(
+              Icons.inventory_2_outlined,
+              color: theme.colorScheme.primary,
+              size: 40,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'SmartStock AI',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 28),
+            TextFormField(
+              controller: _email,
+              enabled: !auth.busy,
+              autofillHints: const [AutofillHints.email],
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: 'Correo electrónico',
+                border: OutlineInputBorder(),
+              ),
+              validator: (value) {
+                final email = value?.trim() ?? '';
+                if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
+                  return 'Ingresa un correo válido.';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _password,
+              enabled: !auth.busy,
+              autofillHints: [
+                _registering
+                    ? AutofillHints.newPassword
+                    : AutofillHints.password,
+              ],
+              obscureText: true,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _submit(auth),
+              decoration: const InputDecoration(
+                labelText: 'Contraseña',
+                border: OutlineInputBorder(),
+              ),
+              validator: (value) {
+                final password = value ?? '';
+                if (password.isEmpty) return 'Ingresa tu contraseña.';
+                if (_registering && password.length < 6) {
+                  return 'Usa al menos 6 caracteres.';
+                }
+                return null;
+              },
+            ),
+            if (auth.message case final message?) _AuthMessage(message),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: auth.busy ? null : () => _submit(auth),
+              child: Text(
+                auth.busy
+                    ? 'Un momento…'
+                    : _registering
+                    ? 'Crear cuenta'
+                    : 'Iniciar sesión',
+              ),
+            ),
+            TextButton(
+              onPressed: auth.busy
+                  ? null
+                  : () {
+                      setState(() => _registering = !_registering);
+                      auth.clearMessage();
+                    },
+              child: Text(
+                _registering ? 'Ya tengo cuenta' : 'Crear una cuenta',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AuthMessage extends StatelessWidget {
+  const _AuthMessage(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: Semantics(liveRegion: true, child: Text(message)),
+  );
+}
