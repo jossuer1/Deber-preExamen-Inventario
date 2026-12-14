@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/category.dart';
+import '../models/dashboard_summary.dart';
 import '../models/inventory_movement.dart';
 import '../models/product.dart';
 
@@ -9,6 +10,15 @@ class InventoryService {
 
   final SupabaseClient _client;
   static const historyLimit = 50;
+
+  Future<DashboardSummary> getDashboardSummary(String businessId) async {
+    final data = await _client.rpc<Map<String, dynamic>?>(
+      'get_dashboard_summary',
+      params: {'p_business_id': businessId},
+    );
+    if (data == null) throw StateError('Resumen del negocio no disponible');
+    return DashboardSummary.fromJson(data);
+  }
 
   Future<List<Category>> getCategories(String businessId) => _fetchPages(
     (start, end) => _client

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../models/business_type.dart';
 import '../../../services/inventory_service.dart';
 import '../../auth/auth_viewmodel.dart';
+import '../../dashboard/screens/business_dashboard.dart';
 import '../../inventory/screens/inventory_screen.dart';
 import '../business_viewmodel.dart';
 
@@ -37,10 +38,13 @@ class BusinessSetup extends StatelessWidget {
           if (business.city case final city?) Text(city),
           if (service != null) ...[
             const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: () {
+            BusinessDashboard(
+              key: ValueKey(business.id),
+              business: business,
+              service: service,
+              openInventory: () async {
                 final auth = context.read<AuthViewModel>();
-                Navigator.of(context).push<void>(
+                await Navigator.of(context).push<void>(
                   MaterialPageRoute(
                     builder: (_) => ChangeNotifierProvider.value(
                       value: auth,
@@ -52,8 +56,6 @@ class BusinessSetup extends StatelessWidget {
                   ),
                 );
               },
-              icon: const Icon(Icons.inventory_2_outlined),
-              label: const Text('Abrir inventario'),
             ),
           ],
         ],

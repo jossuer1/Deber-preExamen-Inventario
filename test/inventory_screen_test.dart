@@ -2,9 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:smartstock_ai/features/auth/auth_viewmodel.dart';
+import 'package:smartstock_ai/features/dashboard/screens/business_dashboard.dart';
 import 'package:smartstock_ai/features/inventory/screens/inventory_screen.dart';
 import 'package:smartstock_ai/models/business.dart';
 import 'package:smartstock_ai/models/category.dart';
+import 'package:smartstock_ai/models/dashboard_summary.dart';
 import 'package:smartstock_ai/models/inventory_movement.dart';
 import 'package:smartstock_ai/models/product.dart';
 import 'package:smartstock_ai/services/auth_service.dart';
@@ -53,6 +55,21 @@ class _SignedIn implements AuthService {
 class _Inventory implements InventoryService {
   Product? product;
   final movements = <InventoryMovement>[];
+  int summaryRequests = 0;
+
+  @override
+  Future<DashboardSummary> getDashboardSummary(String businessId) async {
+    expect(businessId, _business.id);
+    summaryRequests++;
+    return DashboardSummary(
+      activeProducts: summaryRequests,
+      lowStock: 0,
+      inventoryValue: summaryRequests * 25,
+      salesCount: 0,
+      salesTotal: 0,
+      grossProfit: 0,
+    );
+  }
 
   @override
   Future<List<Category>> getCategories(String businessId) async => [_category];
@@ -144,6 +161,28 @@ class _Inventory implements InventoryService {
 }
 
 void main() {
+  testWidgets('Actualiza el resumen al volver del inventario', (tester) async {
+    final service = _Inventory();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BusinessDashboard(
+            business: _business,
+            service: service,
+            openInventory: () async {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('USD 25.00'), findsOneWidget);
+
+    await tester.tap(find.text('Abrir inventario'));
+    await tester.pumpAndSettle();
+    expect(find.text('USD 50.00'), findsOneWidget);
+    expect(service.summaryRequests, 2);
+  });
+
   testWidgets('Crea un producto, corrige una venta y muestra el historial', (
     tester,
   ) async {
