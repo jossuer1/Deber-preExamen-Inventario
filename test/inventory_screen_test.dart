@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:smartstock_ai/features/auth/auth_viewmodel.dart';
 import 'package:smartstock_ai/features/dashboard/screens/business_dashboard.dart';
 import 'package:smartstock_ai/features/inventory/screens/inventory_screen.dart';
+import 'package:smartstock_ai/features/suppliers/screens/suppliers_screen.dart';
 import 'package:smartstock_ai/models/business.dart';
 import 'package:smartstock_ai/models/category.dart';
 import 'package:smartstock_ai/models/dashboard_summary.dart';
@@ -11,6 +13,7 @@ import 'package:smartstock_ai/models/inventory_movement.dart';
 import 'package:smartstock_ai/models/product.dart';
 import 'package:smartstock_ai/services/auth_service.dart';
 import 'package:smartstock_ai/services/inventory_service.dart';
+import 'package:smartstock_ai/services/location_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 final _date = DateTime.utc(2026, 12, 13);
@@ -160,7 +163,54 @@ class _Inventory implements InventoryService {
   }
 }
 
+class _UnavailableLocation extends LocationService {
+  Uri? opened;
+
+  @override
+  Future<Position> getCurrentLocation() async =>
+      throw const FormatException('Activa la ubicación del dispositivo.');
+
+  @override
+  Future<bool> openMaps(Uri uri) async {
+    opened = uri;
+    return true;
+  }
+}
+
 void main() {
+  testWidgets('Permite buscar por ciudad cuando falla la ubicación', (
+    tester,
+  ) async {
+    final location = _UnavailableLocation();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ChangeNotifierProvider(
+          create: (_) => AuthViewModel(_SignedIn()),
+          child: SuppliersScreen(
+            business: _business,
+            inventory: _Inventory(),
+            location: location,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Obtener mi ubicación'));
+    await tester.pumpAndSettle();
+    expect(find.text('Activa la ubicación del dispositivo.'), findsOneWidget);
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'tela & hilo');
+    await tester.enterText(fields.at(1), 'Cuenca');
+    await tester.tap(find.text('Buscar en Google Maps'));
+    await tester.pumpAndSettle();
+    expect(location.opened?.host, 'www.google.com');
+    expect(location.opened?.queryParameters, {
+      'api': '1',
+      'query': 'proveedores de tela & hilo Cuenca',
+    });
+  });
+
   testWidgets('Actualiza el resumen al volver del inventario', (tester) async {
     final service = _Inventory();
     await tester.pumpWidget(

@@ -6,12 +6,23 @@ import '../../../services/inventory_service.dart';
 import '../../auth/auth_viewmodel.dart';
 import '../../dashboard/screens/business_dashboard.dart';
 import '../../inventory/screens/inventory_screen.dart';
+import '../../suppliers/screens/suppliers_screen.dart';
 import '../business_viewmodel.dart';
 
 class BusinessSetup extends StatelessWidget {
   const BusinessSetup({super.key, this.inventoryService});
 
   final InventoryService? inventoryService;
+
+  Future<void> _open(BuildContext context, Widget screen) {
+    final auth = context.read<AuthViewModel>();
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) =>
+            ChangeNotifierProvider.value(value: auth, child: screen),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,20 +53,14 @@ class BusinessSetup extends StatelessWidget {
               key: ValueKey(business.id),
               business: business,
               service: service,
-              openInventory: () async {
-                final auth = context.read<AuthViewModel>();
-                await Navigator.of(context).push<void>(
-                  MaterialPageRoute(
-                    builder: (_) => ChangeNotifierProvider.value(
-                      value: auth,
-                      child: InventoryScreen(
-                        business: business,
-                        service: service,
-                      ),
-                    ),
-                  ),
-                );
-              },
+              openInventory: () => _open(
+                context,
+                InventoryScreen(business: business, service: service),
+              ),
+              openSuppliers: () => _open(
+                context,
+                SuppliersScreen(business: business, inventory: service),
+              ),
             ),
           ],
         ],
