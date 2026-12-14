@@ -180,8 +180,31 @@ export async function identifyProduct(
         signal: AbortSignal.timeout(20_000),
       },
     );
-    if (result.status === 429) throw new RequestError(429, "provider_limit");
-    if (!result.ok) throw new RequestError(502, "recognition_unavailable");
+    if (!result.ok) {
+      const data = await result.json().catch(() => null);
+      const providerCode: unknown = data?.error?.code;
+      console.warn("identify-product: Groq rechazó la solicitud", {
+        status: result.status,
+        code: typeof providerCode === "string" &&
+            /^[a-z][a-z0-9_]{0,63}$/.test(providerCode)
+          ? providerCode
+          : "unknown",
+      });
+      if (result.status === 429) throw new RequestError(429, "provider_limit");
+      if (result.status === 401 || result.status === 403) {
+        throw new RequestError(502, "provider_key_rejected");
+      }
+      if (result.status === 404 || providerCode === "model_decommissioned") {
+        throw new RequestError(502, "provider_model_unavailable");
+      }
+      if (providerCode === "json_validate_failed") {
+        throw new RequestError(502, "invalid_suggestion");
+      }
+      if (result.status === 400 || result.status === 422) {
+        throw new RequestError(502, "provider_request_rejected");
+      }
+      throw new RequestError(502, "recognition_unavailable");
+    }
 
     let suggestion;
     try {
@@ -204,6 +227,9 @@ export async function identifyProduct(
       unit: units.includes(suggestion.unit) ? suggestion.unit : null,
     });
   } catch (error) {
+    if (error instanceof DOMException && error.name === "TimeoutError") {
+      return json({ code: "recognition_timeout" }, 504);
+    }
     return error instanceof RequestError
       ? json({ code: error.code }, error.status)
       : json({ code: "recognition_unavailable" }, 502);

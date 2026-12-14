@@ -66,6 +66,16 @@ class _ProductScannerDialogState extends State<ProductScannerDialog> {
           'Alcanzaste el límite diario de análisis de tu negocio.',
         'provider_limit' =>
           'El servicio de IA alcanzó su límite. Inténtalo más tarde.',
+        'provider_key_rejected' =>
+          'Groq rechazó la credencial. Revisa GROQ_API_KEY en Supabase.',
+        'provider_model_unavailable' =>
+          'El modelo de reconocimiento no está disponible en Groq.',
+        'provider_request_rejected' =>
+          'Groq rechazó la solicitud de análisis. Prueba con otra foto.',
+        'invalid_suggestion' =>
+          'Groq devolvió una sugerencia inválida. Puedes reintentar.',
+        'recognition_timeout' =>
+          'El análisis tardó demasiado. Reintenta o usa el formulario manual.',
         'image_too_large' => 'La imagen supera 1 MB.',
         'invalid_image' => 'Selecciona una imagen JPEG, PNG o WebP.',
         'ai_not_configured' =>
