@@ -1,13 +1,70 @@
-﻿# Inventario con inteligencia artificial
+# SmartStock AI
 
 **Integrante:** Josue Patino
 
 ## Descripción
 
-El proyecto propone una aplicación para consultar y gestionar el inventario de un comercio. La aplicación se adaptará a los productos, las materias primas y las necesidades de cada negocio.
+SmartStock AI es una aplicación Flutter para pequeños comercios que necesitan consultar existencias, registrar compras y ventas y saber qué productos reponer. Una foto puede sugerir el nombre, la categoría y la unidad de un producto. La persona revisa y corrige la sugerencia antes de guardarla.
 
-## Funcionalidades previstas
+## Funciones de la versión mínima
 
-- Consultar existencias y llevar un registro de entradas y salidas.
-- Usar inteligencia artificial para agilizar la gestión del inventario y estimar costos y ganancias de las ventas.
-- Describir a la IA qué producto se quiere elaborar con las materias primas disponibles para estimar el costo de producción y la ganancia según el precio de venta.
+- Registro por correo, inicio y cierre de sesión. Cada cuenta puede configurar un negocio de tecnología, restaurante, textil o ferretería, con categorías iniciales según la modalidad.
+- Registro de productos, compras y ventas. PostgreSQL calcula el costo promedio, rechaza ventas sin stock suficiente y conserva el historial. La app muestra hasta 50 movimientos recientes por producto.
+- Reconocimiento de productos con Groq a partir de una foto. Si falla el análisis, el formulario manual sigue disponible.
+- Resumen con el valor del inventario, alertas de existencias, ingresos y ganancia bruta del día según la hora de Ecuador continental.
+- Lista de reposición, búsqueda de proveedores por producto y ciudad, y consulta de ubicación en Google Maps.
+
+## Arquitectura y decisiones
+
+Flutter contiene las pantallas y los formularios. Provider administra la sesión y la configuración del negocio. Los servicios Dart llaman a Supabase Auth, a PostgreSQL y a la función Edge de reconocimiento.
+
+| Decisión | Motivo |
+| --- | --- |
+| Calcular el stock y el costo promedio en PostgreSQL | Una transacción actualiza el inventario y el historial. Los permisos impiden que el cliente escriba directamente sobre el stock. |
+| Llamar a Groq desde una función Edge | La clave privada queda en Supabase. La función verifica la cuenta, aplica una cuota de 20 solicitudes diarias por negocio y devuelve sugerencias editables. |
+| Abrir Google Maps mediante enlaces | La búsqueda usa el producto y la ciudad que escribe la persona. La ubicación se solicita al pulsar el botón y sirve para abrir el punto en el mapa. |
+
+## Configuración y ejecución
+
+Se usó Flutter **3.50.3** y Dart **3.14.3**. Desde la raíz del repositorio:
+
+1. Aplica los archivos de [`supabase/migrations`](supabase/migrations/) en orden de nombre a un proyecto Supabase.
+2. Guarda `GROQ_API_KEY` en **Supabase → Edge Functions → Secrets** y despliega `identify-product`. La función usa `qwen/qwen3.8-27b` por defecto.
+3. Instala las dependencias y ejecuta la app con la URL y la clave **Publishable** de tu proyecto.
+
+```powershell
+flutter pub get
+flutter run -d chrome `
+  --dart-define="SUPABASE_URL=https://TU_PROYECTO.supabase.co" `
+  --dart-define="SUPABASE_PUBLISHABLE_KEY=TU_CLAVE_PUBLICABLE"
+```
+
+Para generar la APK:
+
+```powershell
+flutter build apk --release `
+  --dart-define="SUPABASE_URL=https://TU_PROYECTO.supabase.co" `
+  --dart-define="SUPABASE_PUBLISHABLE_KEY=TU_CLAVE_PUBLICABLE"
+```
+
+Flutter guarda el instalador en `build/app/outputs/flutter-apk/app-release.apk`. Es compatible con Android 7.0 o superior y usa la firma de pruebas para instalación directa.
+
+## Validación
+
+En la compilación de entrega, `flutter analyze` terminó sin hallazgos y pasaron las 13 pruebas de Flutter. Para repetir la verificación, ejecuta `flutter analyze` y `flutter test`.
+
+El 14 de diciembre de 2026 se instaló la APK de entrega en el emulador Android y se confirmó que abre el formulario de inicio de sesión. [Captura de la app instalada](docs/evidencias/inicio-android.png)
+
+| Prueba | Resultado observado |
+| --- | --- |
+| Registro de negocio tras autenticarse | El autor confirmó el flujo en Chrome con su proyecto Supabase. |
+| Compra y costo promedio | En PostgreSQL local, 10 unidades a $100 y una compra de 5 a $130 dieron 15 unidades a $110. |
+| Venta e historial | En PostgreSQL local, vender 5 unidades a $150 dejó 10 y registró el costo de $110 por unidad. El autor confirmó el recorrido de inventario en Chrome. |
+| Venta por encima del stock | PostgreSQL rechazó vender 11 con 10 disponibles. En la prueba de interfaz se pudo corregir la cantidad y reintentar. |
+| Falla de ubicación | La prueba de interfaz permitió buscar por ciudad y confirmó que el enlace de Google Maps contenía el producto y la ciudad. |
+
+La función de reconocimiento se comprobó con respuestas simuladas de Groq. Queda pendiente la prueba con una foto real y la validación del GPS en un celular.
+
+## Alcance pendiente
+
+El formulario registra los datos básicos del producto. Quedan pendientes los campos específicos por modalidad, guardar la foto como adjunto privado, el asistente de inventario, las recetas y la estimación de producción con materias primas. También queda pendiente grabar el video de entrega con la prueba en un dispositivo físico.

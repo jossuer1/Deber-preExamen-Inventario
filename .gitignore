@@ -33,6 +33,9 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Metadatos locales de Supabase CLI
+/supabase/.temp/
+
 # Symbolication related
 app.*.symbols
 
