@@ -6,8 +6,10 @@ import '../../../models/business.dart';
 import '../../../models/product.dart';
 import '../../../services/inventory_service.dart';
 import '../../../services/location_service.dart';
+import '../../../services/supplier_service.dart';
 import '../../auth/auth_viewmodel.dart';
 import '../../inventory/stock_status.dart';
+import 'saved_suppliers.dart';
 
 class SuppliersScreen extends StatefulWidget {
   const SuppliersScreen({
@@ -83,6 +85,7 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
     final signedIn =
         context.watch<AuthViewModel>().user?.id == widget.business.ownerId;
     final theme = Theme.of(context);
+    final suppliers = context.read<SupplierService?>();
     return Scaffold(
       appBar: AppBar(title: const Text('Abastecimiento')),
       body: !signedIn
@@ -93,6 +96,19 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
+                    if (suppliers != null) ...[
+                      SavedSuppliers(
+                        business: widget.business,
+                        service: suppliers,
+                        openAddress: (supplier) => _open(
+                          widget.location.supplierAddress(
+                            supplier.address,
+                            supplier.city,
+                          ),
+                        ),
+                      ),
+                      const Divider(height: 36),
+                    ],
                     Text(
                       'Buscar proveedores',
                       style: theme.textTheme.headlineSmall,

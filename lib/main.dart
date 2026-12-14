@@ -7,6 +7,7 @@ import 'services/ai_service.dart';
 import 'services/auth_service.dart';
 import 'services/business_service.dart';
 import 'services/inventory_service.dart';
+import 'services/supplier_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,6 +33,7 @@ Future<void> main() async {
         businessService: SupabaseBusinessService(supabase.client),
         inventoryService: InventoryService(supabase.client),
         aiService: AIService(supabase.client),
+        supplierService: SupplierService(supabase.client),
       ),
     );
   } on Exception {

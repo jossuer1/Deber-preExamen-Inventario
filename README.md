@@ -12,7 +12,7 @@ SmartStock AI es una aplicación Flutter para pequeños comercios que necesitan 
 - Registro de productos, compras y ventas. PostgreSQL calcula el costo promedio, rechaza ventas sin stock suficiente y conserva el historial. La app muestra hasta 50 movimientos recientes por producto.
 - Reconocimiento de productos con Groq a partir de una foto. Si falla el análisis, el formulario manual sigue disponible.
 - Resumen con el valor del inventario, alertas de existencias, ingresos y ganancia bruta del día según la hora de Ecuador continental.
-- Lista de reposición, búsqueda de proveedores por producto y ciudad, y consulta de ubicación en Google Maps.
+- Lista de reposición, búsqueda de proveedores por producto y ciudad, y consulta de ubicación en Google Maps. En **Mis proveedores** se pueden guardar y editar nombres y direcciones. Toca un proveedor guardado para abrir su dirección en Maps.
 
 ## Arquitectura y decisiones
 

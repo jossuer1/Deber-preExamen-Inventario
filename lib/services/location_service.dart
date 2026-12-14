@@ -41,6 +41,9 @@ class LocationService {
   Uri positionOnMap(Position position) =>
       _mapsSearch('${position.latitude},${position.longitude}');
 
+  Uri supplierAddress(String address, String? city) =>
+      _mapsSearch([address, ?city].join(', '));
+
   Uri _mapsSearch(String query) => Uri.https(
     'www.google.com',
     '/maps/search/',
