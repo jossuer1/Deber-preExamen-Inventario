@@ -1,15 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../services/business_service.dart';
+import '../../onboarding/business_viewmodel.dart';
+import '../../onboarding/screens/business_setup.dart';
 import '../auth_viewmodel.dart';
 
 class AuthScreen extends StatelessWidget {
-  const AuthScreen({super.key});
+  const AuthScreen({super.key, this.businessService});
+
+  final BusinessService? businessService;
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthViewModel>();
     final user = auth.user;
+    final service = businessService;
 
     return Scaffold(
       body: SafeArea(
@@ -23,13 +29,22 @@ class AuthScreen extends StatelessWidget {
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          'Sesión iniciada',
-                          style: Theme.of(context).textTheme.headlineMedium,
-                        ),
-                        if (user.email case final email?) Text(email),
+                        if (service != null)
+                          ChangeNotifierProvider(
+                            key: ValueKey(user.id),
+                            create: (_) =>
+                                BusinessViewModel(service, user.id)..load(),
+                            child: const BusinessSetup(),
+                          )
+                        else ...[
+                          Text(
+                            'Sesión iniciada',
+                            style: Theme.of(context).textTheme.headlineMedium,
+                          ),
+                          if (user.email case final email?) Text(email),
+                        ],
                         const SizedBox(height: 24),
-                        FilledButton(
+                        OutlinedButton(
                           onPressed: auth.busy ? null : auth.signOut,
                           child: Text(
                             auth.busy ? 'Cerrando sesión…' : 'Cerrar sesión',

@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'core/config/app_config.dart';
 import 'services/auth_service.dart';
+import 'services/business_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +25,10 @@ Future<void> main() async {
       debug: false,
     );
     runApp(
-      SmartStockApp(authService: SupabaseAuthService(supabase.client.auth)),
+      SmartStockApp(
+        authService: SupabaseAuthService(supabase.client.auth),
+        businessService: SupabaseBusinessService(supabase.client),
+      ),
     );
   } on Exception {
     runApp(

@@ -6,11 +6,18 @@ import 'features/auth/auth_viewmodel.dart';
 import 'features/auth/screens/auth_screen.dart';
 import 'features/onboarding/screens/welcome_screen.dart';
 import 'services/auth_service.dart';
+import 'services/business_service.dart';
 
 class SmartStockApp extends StatelessWidget {
-  const SmartStockApp({super.key, this.authService, this.configurationMessage});
+  const SmartStockApp({
+    super.key,
+    this.authService,
+    this.businessService,
+    this.configurationMessage,
+  });
 
   final AuthService? authService;
+  final BusinessService? businessService;
   final String? configurationMessage;
 
   @override
@@ -24,7 +31,7 @@ class SmartStockApp extends StatelessWidget {
           ? WelcomeScreen(configurationMessage: configurationMessage)
           : ChangeNotifierProvider(
               create: (_) => AuthViewModel(service),
-              child: const AuthScreen(),
+              child: AuthScreen(businessService: businessService),
             ),
     );
   }
