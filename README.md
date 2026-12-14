@@ -10,7 +10,7 @@ SmartStock AI es una aplicación Flutter para pequeños comercios que necesitan 
 
 - Registro por correo, inicio y cierre de sesión. Cada cuenta puede configurar un negocio de tecnología, restaurante, textil o ferretería, con categorías iniciales según la modalidad.
 - Registro de productos, compras y ventas. PostgreSQL calcula el costo promedio, rechaza ventas sin stock suficiente y conserva el historial. La app muestra hasta 50 movimientos recientes por producto.
-- Reconocimiento de productos con Groq a partir de una foto. Si falla el análisis, el formulario manual sigue disponible.
+- Reconocimiento de productos a partir de una foto con Gemini o Groq. Si falla el análisis, el formulario manual sigue disponible.
 - Resumen con el valor del inventario, alertas de existencias, ingresos y ganancia bruta del día según la hora de Ecuador continental.
 - Lista de reposición, búsqueda de proveedores por producto y ciudad, y consulta de ubicación en Google Maps. En **Mis proveedores** se pueden guardar y editar nombres y direcciones. Toca un proveedor guardado para abrir su dirección en Maps.
 
@@ -21,7 +21,7 @@ Flutter contiene las pantallas y los formularios. Provider administra la sesión
 | Decisión | Motivo |
 | --- | --- |
 | Calcular el stock y el costo promedio en PostgreSQL | Una transacción actualiza el inventario y el historial. Los permisos impiden que el cliente escriba directamente sobre el stock. |
-| Llamar a Groq desde una función Edge | La clave privada queda en Supabase. La función verifica la cuenta, aplica una cuota de 20 solicitudes diarias por negocio y devuelve sugerencias editables. |
+| Llamar al servicio de IA desde una función Edge | La clave privada queda en Supabase. La función verifica la cuenta, aplica una cuota de 20 solicitudes diarias por negocio y devuelve sugerencias editables. |
 | Abrir Google Maps mediante enlaces | La búsqueda usa el producto y la ciudad que escribe la persona. La ubicación se solicita al pulsar el botón y sirve para abrir el punto en el mapa. |
 
 ## Configuración y ejecución
@@ -29,7 +29,7 @@ Flutter contiene las pantallas y los formularios. Provider administra la sesión
 Se usó Flutter **3.50.3** y Dart **3.14.3**. Desde la raíz del repositorio:
 
 1. Aplica los archivos de [`supabase/migrations`](supabase/migrations/) en orden de nombre a un proyecto Supabase.
-2. Guarda `GROQ_API_KEY` en **Supabase → Edge Functions → Secrets** y despliega `identify-product`. La función usa `qwen/qwen3.8-27b` por defecto.
+2. Guarda `GEMINI_API_KEY` en **Supabase → Edge Functions → Secrets** y despliega `identify-product`. La función elige Gemini cuando esa clave está configurada y usa `gemini-3.5-flash-lite` de forma predeterminada. Si solo está configurada `GROQ_API_KEY`, usa Groq.
 3. Instala las dependencias y ejecuta la app con la URL y la clave **Publishable** de tu proyecto.
 
 ```powershell
@@ -63,7 +63,7 @@ El 14 de diciembre de 2026 se instaló la APK de entrega en el emulador Android 
 | Venta por encima del stock | PostgreSQL rechazó vender 11 con 10 disponibles. En la prueba de interfaz se pudo corregir la cantidad y reintentar. |
 | Falla de ubicación | La prueba de interfaz permitió buscar por ciudad y confirmó que el enlace de Google Maps contenía el producto y la ciudad. |
 
-La función de reconocimiento se comprobó con respuestas simuladas de Groq. Queda pendiente la prueba con una foto real y la validación del GPS en un celular.
+La función de reconocimiento se comprobó con respuestas simuladas. Queda pendiente validar Gemini con una foto real y comprobar el GPS en un celular.
 
 ## Alcance pendiente
 

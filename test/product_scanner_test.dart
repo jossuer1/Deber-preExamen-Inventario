@@ -54,7 +54,10 @@ void main() {
     await tester.tap(find.text('Elegir foto'));
     await tester.pumpAndSettle();
     expect(ai.analyses, 0);
-    expect(find.textContaining('la foto se enviará a Groq'), findsOneWidget);
+    expect(
+      find.textContaining('la foto se enviará al servicio de IA'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Analizar foto'));
     await tester.pumpAndSettle();

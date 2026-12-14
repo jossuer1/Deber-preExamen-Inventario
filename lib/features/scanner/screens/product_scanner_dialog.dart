@@ -66,14 +66,13 @@ class _ProductScannerDialogState extends State<ProductScannerDialog> {
           'Alcanzaste el límite diario de análisis de tu negocio.',
         'provider_limit' =>
           'El servicio de IA alcanzó su límite. Inténtalo más tarde.',
-        'provider_key_rejected' =>
-          'Groq rechazó la credencial. Revisa GROQ_API_KEY en Supabase.',
+        'provider_key_rejected' => 'El proveedor rechazó el acceso. Revisa la clave y la cuenta del servicio de IA.',
         'provider_model_unavailable' =>
-          'El modelo de reconocimiento no está disponible en Groq.',
+          'El modelo de reconocimiento no está disponible.',
         'provider_request_rejected' =>
-          'Groq rechazó la solicitud de análisis. Prueba con otra foto.',
+          'El servicio de IA rechazó la solicitud de análisis.',
         'invalid_suggestion' =>
-          'Groq devolvió una sugerencia inválida. Puedes reintentar.',
+          'La IA devolvió una sugerencia inválida. Puedes reintentar.',
         'recognition_timeout' =>
           'El análisis tardó demasiado. Reintenta o usa el formulario manual.',
         'image_too_large' => 'La imagen supera 1 MB.',
@@ -140,7 +139,7 @@ class _ProductScannerDialogState extends State<ProductScannerDialog> {
                         const Text('No se pudo mostrar la vista previa.'),
                   ),
                   const Text(
-                    'Al analizar, la foto se enviará a Groq para sugerir los datos del producto.',
+                    'Al analizar, la foto se enviará al servicio de IA configurado para sugerir los datos del producto.',
                   ),
                 ],
                 if (_error case final error?)
