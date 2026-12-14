@@ -1,0 +1,4 @@
+project_id = "smartstock-ai"
+
+[functions.identify-product]
+verify_jwt = true
