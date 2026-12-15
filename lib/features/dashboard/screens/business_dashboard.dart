@@ -86,28 +86,41 @@ class _BusinessDashboardState extends State<BusinessDashboard> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Metric(
+                  icon: Icons.account_balance_wallet_outlined,
                   label: 'Valor del inventario',
                   value: _money(data.inventoryValue),
+                  featured: true,
                 ),
-                _Metric(
-                  label: 'Productos activos',
-                  value: '${data.activeProducts}',
-                ),
-                _Metric(
-                  label: 'Stock bajo o agotado',
-                  value: '${data.lowStock}',
+                const SizedBox(height: 10),
+                _MetricPair(
+                  first: _Metric(
+                    icon: Icons.inventory_2_outlined,
+                    label: 'Productos activos',
+                    value: '${data.activeProducts}',
+                  ),
+                  second: _Metric(
+                    icon: Icons.warning_amber_rounded,
+                    label: 'Stock bajo o agotado',
+                    value: '${data.lowStock}',
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Text('Ventas de hoy', style: theme.textTheme.titleMedium),
-                _Metric(
-                  label: 'Ventas registradas',
-                  value: '${data.salesCount}',
+                const SizedBox(height: 8),
+                _MetricPair(
+                  first: _Metric(
+                    icon: Icons.payments_outlined,
+                    label: 'Ingresos',
+                    value: _money(data.salesTotal),
+                  ),
+                  second: _Metric(
+                    icon: Icons.trending_up,
+                    label: 'Ganancia bruta',
+                    value: _money(data.grossProfit),
+                  ),
                 ),
-                _Metric(label: 'Ingresos', value: _money(data.salesTotal)),
-                _Metric(
-                  label: 'Ganancia bruta',
-                  value: _money(data.grossProfit),
-                ),
+                const SizedBox(height: 10),
+                Text('${data.salesCount} ventas registradas'),
               ],
             );
           },
@@ -134,17 +147,70 @@ class _BusinessDashboardState extends State<BusinessDashboard> {
   }
 }
 
-class _Metric extends StatelessWidget {
-  const _Metric({required this.label, required this.value});
+class _MetricPair extends StatelessWidget {
+  const _MetricPair({required this.first, required this.second});
 
-  final String label;
-  final String value;
+  final Widget first;
+  final Widget second;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    dense: true,
-    contentPadding: EdgeInsets.zero,
-    title: Text(label),
-    trailing: Text(value, style: Theme.of(context).textTheme.titleSmall),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => constraints.maxWidth < 290
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: [first, second],
+          )
+        : Row(
+            children: [
+              Expanded(child: first),
+              const SizedBox(width: 10),
+              Expanded(child: second),
+            ],
+          ),
   );
+}
+
+class _Metric extends StatelessWidget {
+  const _Metric({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.featured = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final bool featured;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: featured ? theme.colorScheme.primaryContainer : null,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: theme.colorScheme.primary, size: 20),
+            const SizedBox(height: 6),
+            Text(label),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                style: featured
+                    ? theme.textTheme.headlineSmall
+                    : theme.textTheme.titleLarge,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

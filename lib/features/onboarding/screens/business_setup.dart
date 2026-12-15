@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/brand_panel.dart';
 import '../../../models/business_type.dart';
 import '../../../services/inventory_service.dart';
 import '../../auth/auth_viewmodel.dart';
@@ -40,13 +41,11 @@ class BusinessSetup extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Tu negocio', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Text(
-            business.name,
-            style: Theme.of(context).textTheme.headlineMedium,
+          BrandPanel(
+            title: business.name,
+            subtitle: business.city,
+            icon: Icons.storefront_outlined,
           ),
-          if (business.city case final city?) Text(city),
           if (service != null) ...[
             const SizedBox(height: 20),
             BusinessDashboard(

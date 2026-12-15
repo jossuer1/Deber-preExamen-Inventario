@@ -130,13 +130,22 @@ class _ProductScannerDialogState extends State<ProductScannerDialog> {
                   ],
                 ),
                 if (photo != null) ...[
-                  Image.memory(
-                    photo,
-                    height: 180,
-                    fit: BoxFit.contain,
-                    semanticLabel: 'Foto del producto',
-                    errorBuilder: (_, _, _) =>
-                        const Text('No se pudo mostrar la vista previa.'),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Image.memory(
+                        photo,
+                        height: 180,
+                        fit: BoxFit.contain,
+                        semanticLabel: 'Foto del producto',
+                        errorBuilder: (_, _, _) =>
+                            const Text('No se pudo mostrar la vista previa.'),
+                      ),
+                    ),
                   ),
                   const Text(
                     'Al analizar, la foto se enviará al servicio de IA configurado para sugerir los datos del producto.',

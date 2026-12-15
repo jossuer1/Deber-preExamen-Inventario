@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/brand_panel.dart';
 import '../../../services/business_service.dart';
 import '../../../services/inventory_service.dart';
 import '../../onboarding/business_viewmodel.dart';
@@ -25,7 +26,7 @@ class AuthScreen extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
+              constraints: BoxConstraints(maxWidth: user == null ? 460 : 660),
               child: user == null
                   ? const _AuthForm()
                   : Column(
@@ -99,7 +100,6 @@ class _AuthFormState extends State<_AuthForm> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthViewModel>();
-    final theme = Theme.of(context);
 
     return AutofillGroup(
       child: Form(
@@ -107,16 +107,10 @@ class _AuthFormState extends State<_AuthForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(
-              Icons.inventory_2_outlined,
-              color: theme.colorScheme.primary,
-              size: 40,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'SmartStock AI',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineMedium,
+            BrandPanel(
+              title: 'SmartStock AI',
+              icon: Icons.inventory_2_outlined,
+              subtitle: _registering ? 'Crea tu cuenta' : 'Accede a tu negocio',
             ),
             const SizedBox(height: 28),
             TextFormField(

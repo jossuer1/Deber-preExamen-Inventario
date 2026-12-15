@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/brand_panel.dart';
 import '../../../models/business.dart';
 import '../../../models/category.dart';
 import '../../../models/inventory_movement.dart';
@@ -172,13 +173,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
             children: [
-              Expanded(
-                child: Text(
-                  widget.business.name,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
+              BrandPanel(
+                title: widget.business.name,
+                subtitle: '${data.products.length} productos activos',
+                icon: Icons.inventory_2_outlined,
               ),
               FilledButton.icon(
                 onPressed: data.categories.isEmpty
@@ -226,19 +228,29 @@ class _InventoryScreenState extends State<InventoryScreen> {
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               itemCount: data.products.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 final product = data.products[index];
-                return ListTile(
-                  title: Text(product.name),
-                  subtitle: Text(
-                    [
-                      ?categoryNames[product.categoryId],
-                      _statusLabel(product.stockStatus),
-                    ].join(' · '),
+                return Card(
+                  child: ListTile(
+                    leading: Icon(
+                      product.stockStatus == StockStatus.sufficient
+                          ? Icons.inventory_2_outlined
+                          : Icons.warning_amber_rounded,
+                      color: product.stockStatus == StockStatus.sufficient
+                          ? Theme.of(context).colorScheme.primary
+                          : const Color(0xFF96540B),
+                    ),
+                    title: Text(product.name),
+                    subtitle: Text(
+                      [
+                        ?categoryNames[product.categoryId],
+                        _statusLabel(product.stockStatus),
+                      ].join(' · '),
+                    ),
+                    trailing: Text('${product.stock} ${product.unit}'),
+                    onTap: () => _openProduct(product),
                   ),
-                  trailing: Text('${product.stock} ${product.unit}'),
-                  onTap: () => _openProduct(product),
                 );
               },
             ),
@@ -252,10 +264,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text(product.name, style: theme.textTheme.headlineMedium),
-        Text(
-          '${product.stock} ${product.unit} · ${_statusLabel(product.stockStatus)}',
+        BrandPanel(
+          title: product.name,
+          subtitle:
+              '${product.stock} ${product.unit} · ${_statusLabel(product.stockStatus)}',
+          icon: Icons.inventory_2_outlined,
         ),
+        const SizedBox(height: 16),
         Text('Stock mínimo: ${product.minStock} ${product.unit}'),
         Text(
           'Costo promedio: ${widget.business.currency} ${product.averageCost.toStringAsFixed(4)}',
