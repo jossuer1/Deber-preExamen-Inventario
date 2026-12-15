@@ -4,20 +4,26 @@ class Supplier {
   const Supplier({
     required this.id,
     required this.name,
-    required this.address,
+    this.address,
     this.city,
+    this.latitude,
+    this.longitude,
   });
 
   final String id;
   final String name;
-  final String address;
+  final String? address;
   final String? city;
+  final double? latitude;
+  final double? longitude;
 
   factory Supplier.fromJson(Map<String, dynamic> row) => Supplier(
     id: row['id'] as String,
     name: row['name'] as String,
-    address: row['address'] as String,
+    address: row['address'] as String?,
     city: row['city'] as String?,
+    latitude: (row['latitude'] as num?)?.toDouble(),
+    longitude: (row['longitude'] as num?)?.toDouble(),
   );
 }
 
@@ -32,7 +38,7 @@ class SupplierService {
     for (var start = 0; ; start += pageSize) {
       final rows = await _client
           .from('suppliers')
-          .select('id,name,address,city')
+          .select('id,name,address,city,latitude,longitude')
           .eq('business_id', businessId)
           .order('name')
           .order('id')
@@ -46,10 +52,18 @@ class SupplierService {
     required String businessId,
     String? supplierId,
     required String name,
-    required String address,
+    String? address,
     String? city,
+    double? latitude,
+    double? longitude,
   }) async {
-    final values = {'name': name, 'address': address, 'city': city};
+    final values = {
+      'name': name,
+      'address': address,
+      'city': city,
+      'latitude': latitude,
+      'longitude': longitude,
+    };
     if (supplierId == null) {
       await _client.from('suppliers').insert({
         ...values,

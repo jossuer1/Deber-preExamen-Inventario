@@ -2,6 +2,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/theme/brand_panel.dart';
 import '../../../models/business.dart';
 import '../../../models/product.dart';
 import '../../../services/inventory_service.dart';
@@ -96,16 +97,33 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
+                    const BrandPanel(
+                      title: 'Tu agenda de proveedores',
+                      icon: Icons.map_outlined,
+                    ),
+                    const SizedBox(height: 20),
                     if (suppliers != null) ...[
                       SavedSuppliers(
                         business: widget.business,
                         service: suppliers,
-                        openAddress: (supplier) => _open(
-                          widget.location.supplierAddress(
-                            supplier.address,
-                            supplier.city,
-                          ),
-                        ),
+                        location: widget.location,
+                        openAddress: (supplier) {
+                          if (supplier.latitude case final latitude?) {
+                            _open(
+                              widget.location.coordinatesOnMap(
+                                latitude,
+                                supplier.longitude!,
+                              ),
+                            );
+                          } else if (supplier.address case final address?) {
+                            _open(
+                              widget.location.supplierAddress(
+                                address,
+                                supplier.city,
+                              ),
+                            );
+                          }
+                        },
                       ),
                       const Divider(height: 36),
                     ],

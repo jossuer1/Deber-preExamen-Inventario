@@ -39,7 +39,10 @@ class LocationService {
   );
 
   Uri positionOnMap(Position position) =>
-      _mapsSearch('${position.latitude},${position.longitude}');
+      coordinatesOnMap(position.latitude, position.longitude);
+
+  Uri coordinatesOnMap(double latitude, double longitude) =>
+      _mapsSearch('$latitude,$longitude');
 
   Uri supplierAddress(String address, String? city) =>
       _mapsSearch([address, ?city].join(', '));
