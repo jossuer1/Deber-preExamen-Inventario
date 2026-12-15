@@ -1,16 +1,22 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:smartstock_ai/core/theme/app_theme.dart';
 import 'package:smartstock_ai/features/auth/auth_viewmodel.dart';
 import 'package:smartstock_ai/features/dashboard/screens/business_dashboard.dart';
 import 'package:smartstock_ai/features/inventory/screens/inventory_screen.dart';
 import 'package:smartstock_ai/features/suppliers/screens/suppliers_screen.dart';
+import 'package:smartstock_ai/features/workspace/business_workspace.dart';
 import 'package:smartstock_ai/models/business.dart';
 import 'package:smartstock_ai/models/category.dart';
 import 'package:smartstock_ai/models/dashboard_summary.dart';
 import 'package:smartstock_ai/models/inventory_movement.dart';
 import 'package:smartstock_ai/models/product.dart';
+import 'package:smartstock_ai/models/production_idea.dart';
+import 'package:smartstock_ai/services/ai_service.dart';
 import 'package:smartstock_ai/services/auth_service.dart';
 import 'package:smartstock_ai/services/inventory_service.dart';
 import 'package:smartstock_ai/services/location_service.dart';
@@ -56,6 +62,9 @@ class _SignedIn implements AuthService {
 }
 
 class _Inventory implements InventoryService {
+  @override
+  Future<List<RecentMovement>> getRecentMovements(String businessId) async =>
+      [];
   Product? product;
   final movements = <InventoryMovement>[];
   int summaryRequests = 0;
@@ -177,7 +186,70 @@ class _UnavailableLocation extends LocationService {
   }
 }
 
+class _WorkspaceAI implements AIService {
+  @override
+  Future<ProductSuggestion> identifyProduct(Uint8List bytes) async =>
+      const ProductSuggestion();
+
+  @override
+  Future<({List<ProductionIdea> ideas, bool truncated})>
+  planProduction() async => (ideas: <ProductionIdea>[], truncated: false);
+}
+
 void main() {
+  testWidgets(
+    'Mantiene las cinco secciones y conserva el catálogo entre pestañas',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 780));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final service = _Inventory();
+      await service.createProduct(
+        operationId: 'op',
+        categoryId: _category.id,
+        name: 'Monitor ficticio',
+        type: ProductType.commercial,
+        unit: 'unit',
+        minStock: 1,
+        initialStock: 2,
+        initialCost: 20,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+        theme: appTheme,
+          home: MultiProvider(
+            providers: [
+              ChangeNotifierProvider(create: (_) => AuthViewModel(_SignedIn())),
+              Provider<AIService?>.value(value: _WorkspaceAI()),
+            ],
+            child: BusinessWorkspace(business: _business, service: service),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final tabs = find.byType(NavigationDestination);
+      expect(tabs, findsNWidgets(5));
+      expect(find.text('VALOR DEL INVENTARIO'), findsOneWidget);
+
+      await tester.tap(tabs.at(1));
+      await tester.pumpAndSettle();
+      expect(find.byType(SliverGrid), findsOneWidget);
+      await tester.enterText(find.byType(TextFormField), 'Monitor');
+      await tester.tap(tabs.at(2));
+      await tester.pumpAndSettle();
+      expect(find.text('De materiales a posibilidades.'), findsOneWidget);
+      await tester.tap(tabs.at(3));
+      await tester.pumpAndSettle();
+      expect(find.text('Buscar proveedores'), findsOneWidget);
+      await tester.tap(tabs.at(4));
+      await tester.pumpAndSettle();
+      expect(find.text('Cerrar sesión'), findsOneWidget);
+      await tester.tap(tabs.at(1));
+      await tester.pumpAndSettle();
+      expect(find.text('Monitor'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('Permite buscar por ciudad cuando falla la ubicación', (
     tester,
   ) async {
@@ -199,6 +271,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Activa la ubicación del dispositivo.'), findsOneWidget);
 
+    await tester.tap(find.text('Buscar proveedores'));
+    await tester.pumpAndSettle();
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'tela & hilo');
     await tester.enterText(fields.at(1), 'Cuenca');
@@ -253,19 +327,20 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Nuevo producto'));
+    await tester.tap(find.byTooltip('Nuevo producto'));
     await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byType(TextFormField).at(0),
-      'Teclado ficticio',
+    final dialogFields = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextFormField),
     );
+    await tester.enterText(dialogFields.at(0), 'Teclado ficticio');
     await tester.tap(find.text('Categoría'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Accesorios').last);
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(1), '2');
-    await tester.enterText(find.byType(TextFormField).at(2), '5');
-    await tester.enterText(find.byType(TextFormField).at(3), '10,25');
+    await tester.enterText(dialogFields.at(1), '2');
+    await tester.enterText(dialogFields.at(2), '5');
+    await tester.enterText(dialogFields.at(3), '10,25');
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
 
@@ -278,7 +353,7 @@ void main() {
     );
     await tester.enterText(search, 'Teclado');
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Vista de cuadrícula'));
+    await tester.tap(find.byTooltip('Vista de lista'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Teclado ficticio'));
     await tester.pumpAndSettle();

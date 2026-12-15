@@ -2,9 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/theme/brand_panel.dart';
+import '../../../core/theme/business_art.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/business_experience.dart';
 import '../../../models/business.dart';
 import '../../../models/product.dart';
 import '../../../models/production_idea.dart';
@@ -66,9 +65,6 @@ class _ProductionIdeasScreenState extends State<ProductionIdeasScreen> {
     final authorized =
         context.watch<AuthViewModel>().user?.id == widget.business.ownerId;
     final ideas = _ideas;
-    final experience = BusinessExperience.forType(
-      widget.business.businessTypeId,
-    );
     return Scaffold(
       appBar: AppBar(title: const Text('Smart Production')),
       body: !authorized
@@ -79,11 +75,25 @@ class _ProductionIdeasScreenState extends State<ProductionIdeasScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
-                    BrandPanel(
-                      title: '¿Qué puedes fabricar hoy?',
-                      subtitle: 'Gemini analiza los nombres, unidades y existencias de tus materiales.',
-                      icon: experience.icon,
-                      accent: experience.accent,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: BusinessArt(
+                          type: widget.business.businessTypeId,
+                          variant: 'production',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'De materiales a posibilidades.',
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Gemini analiza los materiales y las existencias de tu inventario.',
+                      style: TextStyle(color: mutedInk),
                     ),
                     const SizedBox(height: 16),
                     FilledButton.icon(

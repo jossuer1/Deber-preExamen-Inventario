@@ -5,11 +5,34 @@ import '../models/dashboard_summary.dart';
 import '../models/inventory_movement.dart';
 import '../models/product.dart';
 
+typedef RecentMovement = ({InventoryMovement movement, String productName});
+
 class InventoryService {
   const InventoryService(this._client);
 
   final SupabaseClient _client;
   static const historyLimit = 50;
+
+  Future<List<RecentMovement>> getRecentMovements(String businessId) async {
+    final rows = await _client
+        .from('inventory_movements')
+        .select('*,products(name)')
+        .eq('business_id', businessId)
+        .order('created_at', ascending: false)
+        .order('id')
+        .limit(4);
+    return rows
+        .map(
+          (row) => (
+            movement: InventoryMovement.fromJson(row),
+            productName:
+                (row['products'] as Map<String, dynamic>?)?['name']
+                    as String? ??
+                'Producto',
+          ),
+        )
+        .toList();
+  }
 
   Future<DashboardSummary> getDashboardSummary(String businessId) async {
     final data = await _client.rpc<Map<String, dynamic>?>(

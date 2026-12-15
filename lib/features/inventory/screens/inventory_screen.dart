@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/theme/brand_panel.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/business_art.dart';
 import '../../../core/theme/business_experience.dart';
 import '../../../models/business.dart';
 import '../../../models/category.dart';
@@ -20,28 +21,100 @@ import 'inventory_entry_dialog.dart';
 
 typedef _Inventory = ({List<Category> categories, List<Product> products});
 
+enum InventoryAction { scan, create, sale, purchase }
+
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({
     super.key,
     required this.business,
     required this.service,
+    this.active = true,
+    this.embedded = false,
   });
 
   final Business business;
   final InventoryService service;
+  final bool active;
+  final bool embedded;
 
   @override
-  State<InventoryScreen> createState() => _InventoryScreenState();
+  State<InventoryScreen> createState() => InventoryScreenState();
 }
 
-class _InventoryScreenState extends State<InventoryScreen> {
+class InventoryScreenState extends State<InventoryScreen> {
   late Future<_Inventory> _inventory = _loadInventory();
   Future<List<InventoryMovement>>? _history;
   String? _productId;
   String _query = '';
   String _category = '';
   String _stockFilter = '';
-  bool _grid = false;
+  bool _grid = true;
+
+  Future<void> openAction(InventoryAction action) async {
+    final _Inventory data;
+    try {
+      data = await _inventory;
+    } catch (_) {
+      return;
+    }
+    if (!mounted || !widget.active) return;
+    final ai = context.read<AIService?>();
+    switch (action) {
+      case InventoryAction.scan:
+        if (ai != null && data.categories.isNotEmpty) {
+          await _openScanner(data.categories, ai);
+        }
+      case InventoryAction.create:
+        if (data.categories.isNotEmpty) {
+          await _openEntry(
+            InventoryEntryDialog.product(
+              service: widget.service,
+              categories: data.categories,
+            ),
+          );
+        }
+      case InventoryAction.purchase:
+      case InventoryAction.sale:
+        final sale = action == InventoryAction.sale;
+        final product = await showDialog<Product>(
+          context: context,
+          builder: (context) => SimpleDialog(
+            title: Text(
+              sale ? 'Producto para vender' : 'Producto para comprar',
+            ),
+            children: [
+              for (final item in data.products)
+                SimpleDialogOption(
+                  onPressed: sale && item.stock == 0
+                      ? null
+                      : () => Navigator.pop(context, item),
+                  child: Text(
+                    '${item.name} · ${_quantity(item.stock, item.unit)}',
+                  ),
+                ),
+              if (data.products.isEmpty)
+                const SimpleDialogOption(
+                  child: Text('Registra un producto primero.'),
+                ),
+            ],
+          ),
+        );
+        if (mounted && product != null) {
+          await _openEntry(
+            InventoryEntryDialog.movement(
+              service: widget.service,
+              product: product,
+              isSale: sale,
+            ),
+          );
+        }
+    }
+  }
+
+  String _quantity(num amount, String unit) {
+    final value = amount.toStringAsFixed(3).replaceFirst(RegExp(r'\.?0+$'), '');
+    return '$value ${unit == 'unit' ? 'u.' : unit}';
+  }
 
   Future<_Inventory> _loadInventory() async {
     final businessId = widget.business.id;
@@ -108,61 +181,67 @@ class _InventoryScreenState extends State<InventoryScreen> {
       );
     }
     return PopScope(
-      canPop: _productId == null,
+      canPop: !widget.active || _productId == null,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _productId != null) _closeProduct();
+        if (widget.active && !didPop && _productId != null) _closeProduct();
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            _productId == null ? 'Inventario' : 'Detalle del producto',
-          ),
-          leading: _productId == null
-              ? null
-              : BackButton(onPressed: _closeProduct),
-          actions: [
-            IconButton(
-              onPressed: _refresh,
-              tooltip: 'Actualizar',
-              icon: const Icon(Icons.refresh),
-            ),
-          ],
-        ),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: FutureBuilder<_Inventory>(
-              future: _inventory,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(
-                    child: CircularProgressIndicator(
-                      semanticsLabel: 'Cargando inventario',
-                    ),
-                  );
-                }
-                if (snapshot.hasError) {
-                  return _LoadError(
-                    message: 'No se pudo cargar el inventario.',
-                    onRetry: _refresh,
-                  );
-                }
-                final data = snapshot.requireData;
-                if (_productId case final id?) {
-                  final product = data.products
-                      .where((product) => product.id == id)
-                      .firstOrNull;
-                  if (product == null) {
-                    return _LoadError(
-                      message: 'El producto ya no está disponible.',
-                      onRetry: _closeProduct,
-                      action: 'Volver al inventario',
+        appBar: widget.embedded && _productId == null
+            ? null
+            : AppBar(
+                title: Text(
+                  _productId == null ? 'Inventario' : 'Detalle del producto',
+                ),
+                leading: _productId == null
+                    ? null
+                    : BackButton(onPressed: _closeProduct),
+                actions: [
+                  IconButton(
+                    onPressed: _refresh,
+                    tooltip: 'Actualizar',
+                    icon: const Icon(Icons.refresh),
+                  ),
+                ],
+              ),
+        body: SafeArea(
+          top: widget.embedded && _productId == null,
+          bottom: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: FutureBuilder<_Inventory>(
+                future: _inventory,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        semanticsLabel: 'Cargando inventario',
+                      ),
                     );
                   }
-                  return _productDetail(product);
-                }
-                return _productList(data);
-              },
+                  if (snapshot.hasError) {
+                    return _LoadError(
+                      message: 'No se pudo cargar el inventario.',
+                      onRetry: _refresh,
+                    );
+                  }
+                  final data = snapshot.requireData;
+                  if (_productId case final id?) {
+                    final product = data.products
+                        .where((product) => product.id == id)
+                        .firstOrNull;
+                    if (product == null) {
+                      return _LoadError(
+                        message: 'El producto ya no está disponible.',
+                        onRetry: _closeProduct,
+                        action: 'Volver al inventario',
+                      );
+                    }
+                    return _productDetail(product);
+                  }
+                  return _productList(data);
+                },
+              ),
             ),
           ),
         ),
@@ -201,112 +280,113 @@ class _InventoryScreenState extends State<InventoryScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 12,
               children: [
-                BrandPanel(
-                  title: widget.business.name,
-                  subtitle:
-                      '${experience.label} · ${data.products.length} productos activos',
-                  icon: experience.icon,
-                  accent: experience.accent,
-                ),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                Row(
                   children: [
-                    FilledButton.icon(
-                      onPressed: categories.isEmpty
-                          ? null
-                          : () => _openEntry(
-                              InventoryEntryDialog.product(
-                                service: widget.service,
-                                categories: categories,
-                              ),
-                            ),
-                      icon: const Icon(Icons.add),
-                      label: const Text('Nuevo producto'),
-                    ),
-                    if (ai != null && categories.isNotEmpty)
-                      OutlinedButton.icon(
-                        onPressed: () => _openScanner(categories, ai),
-                        icon: const Icon(Icons.document_scanner_outlined),
-                        label: const Text('Smart Vision'),
+                    Expanded(
+                      child: Text(
+                        'Inventario',
+                        style: Theme.of(context).textTheme.headlineMedium,
                       ),
+                    ),
+                    Tooltip(
+                      message: 'Nuevo producto',
+                      child: FilledButton(
+                        onPressed: categories.isEmpty
+                            ? null
+                            : () => openAction(InventoryAction.create),
+                        child: const Icon(Icons.add),
+                      ),
+                    ),
                   ],
                 ),
-                if (data.products.isNotEmpty) ...[
-                  TextFormField(
-                    initialValue: _query,
-                    onChanged: (text) => setState(() => _query = text),
-                    decoration: const InputDecoration(
-                      labelText: 'Buscar producto o categoría',
-                      prefixIcon: Icon(Icons.search),
-                    ),
+                TextFormField(
+                  initialValue: _query,
+                  onChanged: (text) => setState(() => _query = text),
+                  decoration: const InputDecoration(
+                    labelText: 'Buscar producto o categoría',
+                    prefixIcon: Icon(Icons.search),
                   ),
-                  Wrap(
+                ),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
                     spacing: 6,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      PopupMenuButton<String>(
-                        tooltip: 'Filtrar por categoría',
-                        initialValue: _category,
-                        onSelected: (value) =>
-                            setState(() => _category = value),
-                        itemBuilder: (_) => [
-                          const PopupMenuItem(
-                            value: '',
-                            child: Text('Todas las categorías'),
-                          ),
-                          for (final category in categories)
-                            PopupMenuItem(
-                              value: category.id,
-                              child: Text(category.name),
-                            ),
-                        ],
-                        child: Chip(
-                          label: Text(names[_category] ?? 'Categorías'),
-                          avatar: const Icon(Icons.tune, size: 17),
-                        ),
+                      ChoiceChip(
+                        label: const Text('Todos'),
+                        selected: _category.isEmpty,
+                        onSelected: (_) => setState(() => _category = ''),
                       ),
-                      PopupMenuButton<String>(
-                        tooltip: 'Filtrar por stock',
-                        initialValue: _stockFilter,
-                        onSelected: (value) =>
-                            setState(() => _stockFilter = value),
-                        itemBuilder: (_) => [
-                          const PopupMenuItem(
-                            value: '',
-                            child: Text('Todos los estados'),
-                          ),
-                          for (final status in StockStatus.values)
-                            PopupMenuItem(
-                              value: status.name,
-                              child: Text(_statusLabel(status)),
-                            ),
-                        ],
-                        child: Chip(
-                          label: Text(
-                            _stockFilter.isEmpty
-                                ? 'Stock'
-                                : _statusLabel(
-                                    StockStatus.values.byName(_stockFilter),
-                                  ),
-                          ),
+                      for (final category in categories)
+                        ChoiceChip(
+                          label: Text(category.name),
+                          selected: _category == category.id,
+                          onSelected: (_) =>
+                              setState(() => _category = category.id),
                         ),
-                      ),
-                      IconButton(
-                        tooltip: _grid
-                            ? 'Vista de lista'
-                            : 'Vista de cuadrícula',
-                        onPressed: () => setState(() => _grid = !_grid),
-                        icon: Icon(
-                          _grid
-                              ? Icons.view_list_outlined
-                              : Icons.grid_view_outlined,
-                        ),
-                      ),
                     ],
                   ),
-                ],
+                ),
+                if (ai != null && categories.isNotEmpty)
+                  Card(
+                    color: elevatedSurface,
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.document_scanner_outlined,
+                        color: brandGreen,
+                      ),
+                      title: const Text('Reconocer producto'),
+                      subtitle: const Text(
+                        'SMART VISION',
+                        style: TextStyle(color: brandGreen, fontSize: 11),
+                      ),
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: brandGreen,
+                      ),
+                      onTap: () => _openScanner(categories, ai),
+                    ),
+                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${products.length} productos',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    PopupMenuButton<String>(
+                      tooltip: 'Filtrar por stock',
+                      initialValue: _stockFilter,
+                      icon: Icon(
+                        Icons.tune,
+                        color: _stockFilter.isEmpty ? mutedInk : brandGreen,
+                      ),
+                      onSelected: (value) =>
+                          setState(() => _stockFilter = value),
+                      itemBuilder: (_) => [
+                        const PopupMenuItem(
+                          value: '',
+                          child: Text('Todos los estados'),
+                        ),
+                        for (final status in StockStatus.values)
+                          PopupMenuItem(
+                            value: status.name,
+                            child: Text(_statusLabel(status)),
+                          ),
+                      ],
+                    ),
+                    IconButton(
+                      tooltip: _grid ? 'Vista de lista' : 'Vista de cuadrícula',
+                      onPressed: () => setState(() => _grid = !_grid),
+                      icon: Icon(
+                        _grid
+                            ? Icons.view_list_outlined
+                            : Icons.grid_view_outlined,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -382,7 +462,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     };
     final icon = experience.iconForCategory(category);
     final subtitle = [?category, _statusLabel(status)].join(' · ');
-    final stock = '${product.stock} ${product.unit}';
+    final stock = _quantity(product.stock, product.unit);
     final price = product.salePrice;
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -396,13 +476,27 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   spacing: 4,
                   children: [
                     Expanded(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: experience.accent.withValues(alpha: .12),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Center(
-                          child: Icon(icon, color: experience.accent, size: 34),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            BusinessArt(
+                              type: widget.business.businessTypeId,
+                              variant: category ?? '',
+                            ),
+                            Align(
+                              alignment: Alignment.bottomRight,
+                              child: Padding(
+                                padding: const EdgeInsets.all(6),
+                                child: Icon(
+                                  icon,
+                                  color: experience.accent,
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),

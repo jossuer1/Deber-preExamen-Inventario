@@ -4,26 +4,46 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/brand_panel.dart';
 import '../../../core/theme/business_experience.dart';
 import '../../../models/business_type.dart';
-import '../../../services/ai_service.dart';
 import '../../../services/inventory_service.dart';
 import '../../auth/auth_viewmodel.dart';
-import '../../dashboard/screens/business_dashboard.dart';
-import '../../inventory/screens/inventory_screen.dart';
-import '../../production/screens/production_ideas_screen.dart';
-import '../../suppliers/screens/suppliers_screen.dart';
+import '../../workspace/business_workspace.dart';
 import '../business_viewmodel.dart';
 
 class BusinessSetup extends StatelessWidget {
-  const BusinessSetup({super.key, this.inventoryService});
+  const BusinessSetup({
+    super.key,
+    this.inventoryService,
+    this.fullScreen = false,
+  });
 
   final InventoryService? inventoryService;
+  final bool fullScreen;
 
-  Future<void> _open(BuildContext context, Widget screen) {
-    final auth = context.read<AuthViewModel>();
-    return Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) =>
-            ChangeNotifierProvider.value(value: auth, child: screen),
+  Widget _frame(BuildContext context, Widget child) {
+    if (!fullScreen) return child;
+    final auth = context.watch<AuthViewModel>();
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  child,
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: auth.busy ? null : auth.signOut,
+                    child: const Text('Cerrar sesión'),
+                  ),
+                  if (auth.message case final message?) Text(message),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -32,61 +52,40 @@ class BusinessSetup extends StatelessWidget {
   Widget build(BuildContext context) {
     final model = context.watch<BusinessViewModel>();
     if (model.loading) {
-      return const Center(
-        child: CircularProgressIndicator(semanticsLabel: 'Cargando negocio'),
+      return _frame(
+        context,
+        const Center(
+          child: CircularProgressIndicator(semanticsLabel: 'Cargando negocio'),
+        ),
       );
     }
     if (model.loadError case final message?) {
-      return _RetryBusinessLoad(message: message);
+      return _frame(context, _RetryBusinessLoad(message: message));
     }
     if (model.business case final business?) {
       final service = inventoryService;
-      final ai = context.read<AIService?>();
       final experience = BusinessExperience.forType(business.businessTypeId);
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          BrandPanel(
-            title: business.name,
-            subtitle: [experience.label, ?business.city].join(' · '),
-            icon: experience.icon,
-            accent: experience.accent,
-          ),
-          if (service != null) ...[
-            const SizedBox(height: 20),
-            BusinessDashboard(
-              key: ValueKey(business.id),
-              business: business,
-              service: service,
-              openInventory: () => _open(
-                context,
-                InventoryScreen(business: business, service: service),
-              ),
-              openSuppliers: () => _open(
-                context,
-                SuppliersScreen(business: business, inventory: service),
-              ),
-              openProduction: ai == null
-                  ? null
-                  : () => _open(
-                      context,
-                      ProductionIdeasScreen(
-                        ai: ai,
-                        business: business,
-                        inventory: service,
-                      ),
-                    ),
-            ),
-          ],
-        ],
+      if (fullScreen && service != null) {
+        return BusinessWorkspace(
+          key: ValueKey(business.id),
+          business: business,
+          service: service,
+        );
+      }
+      return BrandPanel(
+        title: business.name,
+        subtitle: [experience.label, ?business.city].join(' · '),
+        icon: experience.icon,
+        accent: experience.accent,
       );
     }
     if (model.types.isEmpty) {
-      return const _RetryBusinessLoad(
-        message: 'No hay modalidades disponibles.',
+      return _frame(
+        context,
+        const _RetryBusinessLoad(message: 'No hay modalidades disponibles.'),
       );
     }
-    return const _BusinessForm();
+    return _frame(context, const _BusinessForm());
   }
 }
 

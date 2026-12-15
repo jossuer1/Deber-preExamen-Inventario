@@ -2,7 +2,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/theme/brand_panel.dart';
+import '../../../core/theme/business_art.dart';
 import '../../../models/business.dart';
 import '../../../models/product.dart';
 import '../../../services/inventory_service.dart';
@@ -18,11 +18,13 @@ class SuppliersScreen extends StatefulWidget {
     required this.business,
     required this.inventory,
     this.location = const LocationService(),
+    this.active = true,
   });
 
   final Business business;
   final InventoryService inventory;
   final LocationService location;
+  final bool active;
 
   @override
   State<SuppliersScreen> createState() => _SuppliersScreenState();
@@ -36,6 +38,12 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
   Position? _position;
   bool _locating = false;
   String? _locationError;
+
+  @override
+  void didUpdateWidget(covariant SuppliersScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active && !oldWidget.active) _lowStock = _loadLowStock();
+  }
 
   Future<List<Product>> _loadLowStock() async {
     final products = await widget.inventory.getProducts(widget.business.id);
@@ -74,6 +82,62 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
     );
   }
 
+  Future<void> _search() => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (sheet) => SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        0,
+        20,
+        MediaQuery.viewInsetsOf(sheet).bottom + 24,
+      ),
+      child: Form(
+        key: _form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
+          children: [
+            Text(
+              'Buscar proveedores',
+              style: Theme.of(sheet).textTheme.titleLarge,
+            ),
+            TextFormField(
+              controller: _product,
+              maxLength: 150,
+              decoration: const InputDecoration(
+                labelText: 'Producto o categoría',
+              ),
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? 'Escribe qué producto necesitas.'
+                  : null,
+            ),
+            TextFormField(
+              controller: _city,
+              maxLength: 100,
+              decoration: const InputDecoration(labelText: 'Ciudad (opcional)'),
+            ),
+            FilledButton.icon(
+              onPressed: () {
+                if (!_form.currentState!.validate()) return;
+                final uri = widget.location.supplierSearch(
+                  _product.text,
+                  _city.text,
+                );
+                Navigator.pop(sheet);
+                _open(uri);
+              },
+              icon: const Icon(Icons.open_in_new),
+              label: const Text('Buscar en Google Maps'),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
   @override
   void dispose() {
     _product.dispose();
@@ -97,11 +161,51 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
-                    const BrandPanel(
-                      title: 'Tu agenda de proveedores',
-                      icon: Icons.map_outlined,
+                    Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: _search,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: FractionallySizedBox(
+                                  widthFactor: .35,
+                                  heightFactor: 1,
+                                  child: BusinessArt(
+                                    type: widget.business.businessTypeId,
+                                    variant: 'suppliers',
+                                  ),
+                                ),
+                              ),
+                            ),
+                            FractionallySizedBox(
+                              widthFactor: .67,
+                              alignment: Alignment.centerLeft,
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  spacing: 5,
+                                  children: [
+                                    const Icon(Icons.map_outlined),
+                                    Text(
+                                      'Buscar proveedores',
+                                      style: theme.textTheme.titleLarge,
+                                    ),
+                                    const Text(
+                                      'Por producto y ciudad en Google Maps',
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
                     if (suppliers != null) ...[
                       SavedSuppliers(
                         business: widget.business,
@@ -127,52 +231,6 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
                       ),
                       const Divider(height: 36),
                     ],
-                    Text(
-                      'Buscar proveedores',
-                      style: theme.textTheme.headlineSmall,
-                    ),
-                    const SizedBox(height: 16),
-                    Form(
-                      key: _form,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 12,
-                        children: [
-                          TextFormField(
-                            controller: _product,
-                            maxLength: 150,
-                            decoration: const InputDecoration(
-                              labelText: 'Producto o categoría',
-                            ),
-                            validator: (value) =>
-                                value == null || value.trim().isEmpty
-                                ? 'Escribe qué producto necesitas.'
-                                : null,
-                          ),
-                          TextFormField(
-                            controller: _city,
-                            maxLength: 100,
-                            decoration: const InputDecoration(
-                              labelText: 'Ciudad (opcional)',
-                            ),
-                          ),
-                          FilledButton.icon(
-                            onPressed: () {
-                              if (!_form.currentState!.validate()) return;
-                              _open(
-                                widget.location.supplierSearch(
-                                  _product.text,
-                                  _city.text,
-                                ),
-                              );
-                            },
-                            icon: const Icon(Icons.open_in_new),
-                            label: const Text('Buscar en Google Maps'),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
                     OutlinedButton.icon(
                       onPressed: _locating ? null : _locate,
                       icon: const Icon(Icons.my_location),

@@ -20,6 +20,16 @@ class AuthScreen extends StatelessWidget {
     final auth = context.watch<AuthViewModel>();
     final user = auth.user;
     final service = businessService;
+    if (user != null && service != null && inventoryService != null) {
+      return ChangeNotifierProvider(
+        key: ValueKey(user.id),
+        create: (_) => BusinessViewModel(service, user.id)..load(),
+        child: BusinessSetup(
+          inventoryService: inventoryService,
+          fullScreen: true,
+        ),
+      );
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -236,11 +246,52 @@ class _AuthFormState extends State<_AuthForm> {
                 _registering ? 'Ya tengo cuenta' : 'Crear una cuenta',
               ),
             ),
+            if (!_registering) ...[
+              const Divider(height: 24),
+              const Row(
+                children: [
+                  Expanded(
+                    child: _LoginFeature(
+                      Icons.inventory_2_outlined,
+                      'Inventario',
+                    ),
+                  ),
+                  Expanded(
+                    child: _LoginFeature(Icons.auto_awesome_outlined, 'IA'),
+                  ),
+                  Expanded(
+                    child: _LoginFeature(
+                      Icons.local_shipping_outlined,
+                      'Proveedores',
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
     );
   }
+}
+
+class _LoginFeature extends StatelessWidget {
+  const _LoginFeature(this.icon, this.label);
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 4,
+    children: [
+      Icon(icon, size: 18, color: glacier),
+      Text(
+        label,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 11, color: mutedInk),
+      ),
+    ],
+  );
 }
 
 class _AuthMessage extends StatelessWidget {
