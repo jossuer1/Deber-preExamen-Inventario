@@ -86,12 +86,7 @@ El autor confirmó en un Infinix Hot 30 el recorrido de foto real, sugerencia de
 | Entregable | Archivo o enlace |
 | --- | --- |
 | Código fuente y documentación | Este repositorio |
-| Instalador para Android 7.0 o superior | `app-release.apk` · Pendiente de agregar el enlace de OneDrive |
-| Video de demostración | `SmartStock-AI-demostracion.mp4` · Pendiente de agregar el enlace de OneDrive |
-
-Sube el APK y el video a OneDrive. Crea un enlace de solo lectura para cada archivo con acceso para quien evalúe la entrega y sustituye los textos pendientes de la tabla por esos enlaces. Comprueba que se puedan abrir desde otra cuenta o una ventana privada, según el permiso configurado.
-
-En el video puedes mostrar cómo reconocer un producto desde una foto, revisar la sugerencia y guardarla, registrar una compra o venta, analizar qué puedes fabricar con el inventario y guardar la ubicación de un proveedor.
+| Instalador para Android 7.0 o superior y video de demostración | [Carpeta de evidencias en Google Drive](https://drive.google.com/drive/folders/19apxvBGCFn8eYC1VGOpb24G2Yh1TUypC?usp=drive_link) |
 
 ## Alcance pendiente
 
