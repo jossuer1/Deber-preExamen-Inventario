@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/brand_panel.dart';
+import '../../../core/theme/business_experience.dart';
 import '../../../models/business_type.dart';
 import '../../../services/ai_service.dart';
 import '../../../services/inventory_service.dart';
@@ -41,13 +42,15 @@ class BusinessSetup extends StatelessWidget {
     if (model.business case final business?) {
       final service = inventoryService;
       final ai = context.read<AIService?>();
+      final experience = BusinessExperience.forType(business.businessTypeId);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           BrandPanel(
             title: business.name,
-            subtitle: business.city,
-            icon: Icons.storefront_outlined,
+            subtitle: [experience.label, ?business.city].join(' · '),
+            icon: experience.icon,
+            accent: experience.accent,
           ),
           if (service != null) ...[
             const SizedBox(height: 20),
@@ -67,7 +70,11 @@ class BusinessSetup extends StatelessWidget {
                   ? null
                   : () => _open(
                       context,
-                      ProductionIdeasScreen(ai: ai, ownerId: business.ownerId),
+                      ProductionIdeasScreen(
+                        ai: ai,
+                        business: business,
+                        inventory: service,
+                      ),
                     ),
             ),
           ],
@@ -132,9 +139,10 @@ class _BusinessFormState extends State<_BusinessForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Configura tu negocio',
-            style: Theme.of(context).textTheme.headlineMedium,
+          BrandPanel(
+            title: 'Configura tu negocio',
+            icon: BusinessExperience.forType(_type?.id).icon,
+            accent: BusinessExperience.forType(_type?.id).accent,
           ),
           const SizedBox(height: 20),
           DropdownButtonFormField<BusinessType>(

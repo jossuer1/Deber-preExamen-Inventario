@@ -269,6 +269,17 @@ void main() {
     await tester.tap(find.text('Guardar'));
     await tester.pumpAndSettle();
 
+    final search = find.byType(TextFormField);
+    await tester.enterText(search, 'sin coincidencias');
+    await tester.pumpAndSettle();
+    expect(
+      find.text('No hay productos que coincidan con la búsqueda.'),
+      findsOneWidget,
+    );
+    await tester.enterText(search, 'Teclado');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Vista de cuadrícula'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Teclado ficticio'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Registrar venta'));
