@@ -15,6 +15,20 @@ SmartStock AI es una aplicación Flutter para pequeños comercios que necesitan 
 - Resumen con el valor del inventario, alertas de existencias, ingresos y ganancia bruta del día según la hora de Ecuador continental.
 - Lista de reposición y búsqueda de proveedores por producto y ciudad. En **Mis proveedores** puedes guardar un nombre y pulsar **Usar mi ubicación actual** para registrar el punto GPS en el que estás. También puedes escribir una dirección. Toca un proveedor guardado para abrirlo en Google Maps.
 
+## Capturas por tipo de negocio
+
+Las capturas se tomaron en la interfaz de Flutter con datos de ejemplo. Muestran cómo se adapta el catálogo al tipo de negocio elegido durante la configuración.
+
+| Tienda de telas · Textil | Panadería · Restaurante |
+| --- | --- |
+| <img src="docs/evidencias/inventario-textil.png" width="235" alt="Catálogo textil con lino natural en metros"> | <img src="docs/evidencias/inventario-panaderia.png" width="235" alt="Catálogo de panadería con harina de trigo en kilogramos"> |
+
+| Ferretería | Comercio · Tecnología |
+| --- | --- |
+| <img src="docs/evidencias/inventario-ferreteria.png" width="235" alt="Catálogo de ferretería con un martillo de carpintero"> | <img src="docs/evidencias/inventario-comercial.png" width="235" alt="Catálogo de un comercio de tecnología con cables USB-C"> |
+
+[Ver las cinco pantallas principales de la app](docs/evidencias/fase2-pantallas-prueba.png)
+
 ## Arquitectura y decisiones
 
 Flutter contiene las pantallas y los formularios. Provider administra la sesión y la configuración del negocio. Los servicios Dart llaman a Supabase Auth, a PostgreSQL y a la función Edge de reconocimiento.
@@ -52,7 +66,7 @@ Flutter guarda el instalador en `build/app/outputs/flutter-apk/app-release.apk`.
 
 ## Validación
 
-En la compilación de entrega, `flutter analyze` terminó sin hallazgos y pasaron las 13 pruebas de Flutter. Para repetir la verificación, ejecuta `flutter analyze` y `flutter test`.
+En la compilación del rediseño, `flutter analyze` terminó sin hallazgos y pasaron las 16 pruebas de Flutter. Para repetir la verificación, ejecuta `flutter analyze` y `flutter test`.
 
 El 14 de diciembre de 2026 se instaló la APK de entrega en el emulador Android y se confirmó que abre el formulario de inicio de sesión. [Captura de la app instalada](docs/evidencias/inicio-android.png)
 
@@ -63,8 +77,21 @@ El 14 de diciembre de 2026 se instaló la APK de entrega en el emulador Android 
 | Venta e historial | En PostgreSQL local, vender 5 unidades a $150 dejó 10 y registró el costo de $110 por unidad. El autor confirmó el recorrido de inventario en Chrome. |
 | Venta por encima del stock | PostgreSQL rechazó vender 11 con 10 disponibles. En la prueba de interfaz se pudo corregir la cantidad y reintentar. |
 | Falla de ubicación | La prueba de interfaz permitió buscar por ciudad y confirmó que el enlace de Google Maps contenía el producto y la ciudad. |
+| Navegación móvil | La prueba de interfaz recorrió Inicio, Inventario, IA, Abasto y Mi negocio a 360 px y comprobó que el catálogo conserva la búsqueda al cambiar de pestaña. |
 
-El autor confirmó en un Infinix Hot 30 el recorrido de foto real, sugerencia de Gemini, edición y guardado del producto. La prueba local de proveedores comprobó el guardado por coordenadas y la apertura del punto guardado en Maps. Queda pendiente comprobar la captura del GPS en el celular.
+El autor confirmó en un Infinix Hot 30 el recorrido de foto real, sugerencia de Gemini, edición y guardado del producto. También confirmó que pudo guardar la ubicación de un proveedor. La prueba local comprobó que el punto guardado se puede abrir en Maps.
+
+## Entrega
+
+| Entregable | Archivo o enlace |
+| --- | --- |
+| Código fuente y documentación | Este repositorio |
+| Instalador para Android 7.0 o superior | `app-release.apk` · Pendiente de agregar el enlace de OneDrive |
+| Video de demostración | `SmartStock-AI-demostracion.mp4` · Pendiente de agregar el enlace de OneDrive |
+
+Sube el APK y el video a OneDrive. Crea un enlace de solo lectura para cada archivo con acceso para quien evalúe la entrega y sustituye los textos pendientes de la tabla por esos enlaces. Comprueba que se puedan abrir desde otra cuenta o una ventana privada, según el permiso configurado.
+
+En el video puedes mostrar cómo reconocer un producto desde una foto, revisar la sugerencia y guardarla, registrar una compra o venta, analizar qué puedes fabricar con el inventario y guardar la ubicación de un proveedor.
 
 ## Alcance pendiente
 
