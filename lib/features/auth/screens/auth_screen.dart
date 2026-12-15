@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/theme/brand_panel.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/smartstock_mark.dart';
 import '../../../services/business_service.dart';
 import '../../../services/inventory_service.dart';
 import '../../onboarding/business_viewmodel.dart';
@@ -79,6 +80,7 @@ class _AuthFormState extends State<_AuthForm> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   bool _registering = false;
+  bool _showPassword = false;
 
   void _submit(AuthViewModel auth) {
     if (auth.busy || !_formKey.currentState!.validate()) return;
@@ -107,10 +109,53 @@ class _AuthFormState extends State<_AuthForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BrandPanel(
-              title: 'SmartStock AI',
-              icon: Icons.inventory_2_outlined,
-              subtitle: _registering ? 'Crea tu cuenta' : 'Accede a tu negocio',
+            const Row(
+              children: [
+                SmartStockMark(size: 46),
+                SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        text: 'smartstock',
+                        style: TextStyle(
+                          fontFamily: 'Space Grotesk',
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        children: [
+                          TextSpan(
+                            text: '.',
+                            style: TextStyle(color: brandGreen),
+                          ),
+                        ],
+                      ),
+                      semanticsLabel: 'SmartStock AI',
+                    ),
+                    Text(
+                      'INTELLIGENT INVENTORY',
+                      style: TextStyle(
+                        fontSize: 10,
+                        letterSpacing: 1.6,
+                        color: mutedInk,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 28),
+            Text(
+              _registering
+                  ? 'Crea tu cuenta'
+                  : 'Tu negocio.\nOtra perspectiva.',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Organiza tu inventario y encuentra nuevas ideas con IA.',
+              style: TextStyle(color: mutedInk),
             ),
             const SizedBox(height: 28),
             TextFormField(
@@ -121,7 +166,7 @@ class _AuthFormState extends State<_AuthForm> {
               textInputAction: TextInputAction.next,
               decoration: const InputDecoration(
                 labelText: 'Correo electrónico',
-                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.email_outlined),
               ),
               validator: (value) {
                 final email = value?.trim() ?? '';
@@ -140,12 +185,24 @@ class _AuthFormState extends State<_AuthForm> {
                     ? AutofillHints.newPassword
                     : AutofillHints.password,
               ],
-              obscureText: true,
+              obscureText: !_showPassword,
               textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) => _submit(auth),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Contraseña',
-                border: OutlineInputBorder(),
+                prefixIcon: const Icon(Icons.lock_outline),
+                suffixIcon: IconButton(
+                  tooltip: _showPassword
+                      ? 'Ocultar contraseña'
+                      : 'Mostrar contraseña',
+                  onPressed: () =>
+                      setState(() => _showPassword = !_showPassword),
+                  icon: Icon(
+                    _showPassword
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
+                ),
               ),
               validator: (value) {
                 final password = value ?? '';

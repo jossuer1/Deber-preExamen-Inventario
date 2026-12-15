@@ -1,38 +1,70 @@
 import 'package:material_ui/material_ui.dart';
 
-const forest = Color(0xFF153B33);
-const brandGreen = Color(0xFF116550);
-const canvas = Color(0xFFF3F6F3);
-const border = Color(0xFFDCE5DE);
+const forest = Color(0xFF132D32);
+const brandGreen = Color(0xFFD7FA83);
+const canvas = Color(0xFF0B1D21);
+const border = Color(0xFF2B4547);
+const elevatedSurface = Color(0xFF1C4145);
+const glacier = Color(0xFF73B9CE);
+const sage = Color(0xFFDCE8D3);
+const ink = Color(0xFFF4F4EB);
+const mutedInk = Color(0xFF9BB2AE);
+const success = Color(0xFF62D6A0);
+const warning = Color(0xFFF2C66D);
+const danger = Color(0xFFF27D85);
 
-final _scheme = ColorScheme.fromSeed(seedColor: brandGreen).copyWith(
-  primary: brandGreen,
-  primaryContainer: const Color(0xFFDDF3E7),
-  onPrimaryContainer: const Color(0xFF104D3D),
-  surface: Colors.white,
-  onSurface: const Color(0xFF172B25),
-  onSurfaceVariant: const Color(0xFF496158),
-  outline: border,
-);
+final _scheme =
+    ColorScheme.fromSeed(
+      seedColor: brandGreen,
+      brightness: Brightness.dark,
+    ).copyWith(
+      primary: brandGreen,
+      onPrimary: canvas,
+      primaryContainer: elevatedSurface,
+      onPrimaryContainer: brandGreen,
+      secondary: glacier,
+      onSecondary: canvas,
+      tertiary: sage,
+      surface: forest,
+      surfaceContainerHigh: elevatedSurface,
+      onSurface: ink,
+      onSurfaceVariant: mutedInk,
+      outline: border,
+      outlineVariant: border,
+      error: danger,
+      onError: canvas,
+    );
 
 final appTheme = ThemeData(
   colorScheme: _scheme,
+  fontFamily: 'Manrope',
   scaffoldBackgroundColor: canvas,
   appBarTheme: const AppBarTheme(
     backgroundColor: forest,
-    foregroundColor: Colors.white,
+    foregroundColor: ink,
     surfaceTintColor: Colors.transparent,
     centerTitle: false,
   ),
   textTheme: const TextTheme(
-    headlineMedium: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.7),
-    headlineSmall: TextStyle(fontWeight: FontWeight.w800, letterSpacing: -0.4),
-    titleLarge: TextStyle(fontWeight: FontWeight.w700),
+    headlineMedium: TextStyle(
+      fontFamily: 'Space Grotesk',
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.7,
+    ),
+    headlineSmall: TextStyle(
+      fontFamily: 'Space Grotesk',
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.4,
+    ),
+    titleLarge: TextStyle(
+      fontFamily: 'Space Grotesk',
+      fontWeight: FontWeight.w700,
+    ),
     titleMedium: TextStyle(fontWeight: FontWeight.w600),
   ),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
-    fillColor: const Color(0xFFF7FAF7),
+    fillColor: forest,
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
     enabledBorder: OutlineInputBorder(
@@ -53,12 +85,12 @@ final appTheme = ThemeData(
     ),
   ),
   dialogTheme: DialogThemeData(
-    backgroundColor: Colors.white,
+    backgroundColor: forest,
     surfaceTintColor: Colors.transparent,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
   ),
   cardTheme: CardThemeData(
-    color: Colors.white,
+    color: forest,
     surfaceTintColor: Colors.transparent,
     elevation: 0,
     margin: EdgeInsets.zero,

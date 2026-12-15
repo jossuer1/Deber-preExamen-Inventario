@@ -99,7 +99,7 @@ class _ProductScannerDialogState extends State<ProductScannerDialog> {
     return PopScope(
       canPop: !_busy,
       child: AlertDialog(
-        title: const Text('Reconocer producto'),
+        title: const Text('Smart Vision'),
         content: SizedBox(
           width: 420,
           child: SingleChildScrollView(
