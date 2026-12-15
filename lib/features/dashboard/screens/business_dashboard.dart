@@ -11,12 +11,14 @@ class BusinessDashboard extends StatefulWidget {
     required this.service,
     required this.openInventory,
     this.openSuppliers,
+    this.openProduction,
   });
 
   final Business business;
   final InventoryService service;
   final Future<void> Function() openInventory;
   final VoidCallback? openSuppliers;
+  final VoidCallback? openProduction;
 
   @override
   State<BusinessDashboard> createState() => _BusinessDashboardState();
@@ -140,6 +142,14 @@ class _BusinessDashboardState extends State<BusinessDashboard> {
             onPressed: openSuppliers,
             icon: const Icon(Icons.local_shipping_outlined),
             label: const Text('Abastecimiento'),
+          ),
+        ],
+        if (widget.openProduction case final openProduction?) ...[
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: openProduction,
+            icon: const Icon(Icons.auto_awesome_outlined),
+            label: const Text('Ideas de producción'),
           ),
         ],
       ],

@@ -11,6 +11,7 @@ SmartStock AI es una aplicación Flutter para pequeños comercios que necesitan 
 - Registro por correo, inicio y cierre de sesión. Cada cuenta puede configurar un negocio de tecnología, restaurante, textil o ferretería, con categorías iniciales según la modalidad.
 - Registro de productos, compras y ventas. PostgreSQL calcula el costo promedio, rechaza ventas sin stock suficiente y conserva el historial. La app muestra hasta 50 movimientos recientes por producto.
 - Reconocimiento de productos a partir de una foto con Gemini o Groq. Si falla el análisis, el formulario manual sigue disponible.
+- Ideas de producción con Gemini a partir del inventario. El cálculo estima cuántas piezas puedes fabricar y qué falta para la cantidad elegida. Puedes corregir el consumo por pieza.
 - Resumen con el valor del inventario, alertas de existencias, ingresos y ganancia bruta del día según la hora de Ecuador continental.
 - Lista de reposición y búsqueda de proveedores por producto y ciudad. En **Mis proveedores** puedes guardar un nombre y pulsar **Usar mi ubicación actual** para registrar el punto GPS en el que estás. También puedes escribir una dirección. Toca un proveedor guardado para abrirlo en Google Maps.
 
@@ -29,7 +30,7 @@ Flutter contiene las pantallas y los formularios. Provider administra la sesión
 Se usó Flutter **3.50.3** y Dart **3.14.3**. Desde la raíz del repositorio:
 
 1. Aplica los archivos de [`supabase/migrations`](supabase/migrations/) en orden de nombre a un proyecto Supabase.
-2. Guarda `GEMINI_API_KEY` en **Supabase → Edge Functions → Secrets** y despliega `identify-product`. La función elige Gemini cuando esa clave está configurada y usa `gemini-3.5-flash-lite` de forma predeterminada. Si solo está configurada `GROQ_API_KEY`, usa Groq.
+2. Guarda `GEMINI_API_KEY` en **Supabase → Edge Functions → Secrets** y despliega `identify-product` y `plan-production`. Ambas usan `gemini-3.5-flash-lite` de forma predeterminada. El escáner también admite Groq si solo está configurada `GROQ_API_KEY`.
 3. Instala las dependencias y ejecuta la app con la URL y la clave **Publishable** de tu proyecto.
 
 ```powershell
@@ -67,4 +68,4 @@ El autor confirmó en un Infinix Hot 30 el recorrido de foto real, sugerencia de
 
 ## Alcance pendiente
 
-El formulario registra los datos básicos del producto. Quedan pendientes los campos específicos por modalidad, guardar la foto como adjunto privado, el asistente de inventario, las recetas y la estimación de producción con materias primas. También queda pendiente grabar el video de entrega con la prueba en un dispositivo físico.
+El formulario registra los datos básicos del producto. Quedan pendientes los campos específicos por modalidad, guardar la foto como adjunto privado, conservar recetas y registrar la fabricación como movimiento de inventario. Las ideas de producción actuales son estimaciones y dejan el stock intacto.

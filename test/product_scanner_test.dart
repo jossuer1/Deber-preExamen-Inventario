@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:smartstock_ai/models/production_idea.dart';
 import 'package:smartstock_ai/features/scanner/screens/product_scanner_dialog.dart';
 import 'package:smartstock_ai/services/ai_service.dart';
 import 'package:smartstock_ai/services/camera_service.dart';
@@ -16,6 +17,9 @@ class _TestCamera implements CameraService {
 }
 
 class _TestAI implements AIService {
+  @override
+  Future<({List<ProductionIdea> ideas, bool truncated})>
+  planProduction() async => (ideas: <ProductionIdea>[], truncated: false);
   int analyses = 0;
 
   @override

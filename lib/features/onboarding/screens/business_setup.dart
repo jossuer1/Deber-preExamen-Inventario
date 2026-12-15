@@ -3,10 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../../../core/theme/brand_panel.dart';
 import '../../../models/business_type.dart';
+import '../../../services/ai_service.dart';
 import '../../../services/inventory_service.dart';
 import '../../auth/auth_viewmodel.dart';
 import '../../dashboard/screens/business_dashboard.dart';
 import '../../inventory/screens/inventory_screen.dart';
+import '../../production/screens/production_ideas_screen.dart';
 import '../../suppliers/screens/suppliers_screen.dart';
 import '../business_viewmodel.dart';
 
@@ -38,6 +40,7 @@ class BusinessSetup extends StatelessWidget {
     }
     if (model.business case final business?) {
       final service = inventoryService;
+      final ai = context.read<AIService?>();
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -60,6 +63,12 @@ class BusinessSetup extends StatelessWidget {
                 context,
                 SuppliersScreen(business: business, inventory: service),
               ),
+              openProduction: ai == null
+                  ? null
+                  : () => _open(
+                      context,
+                      ProductionIdeasScreen(ai: ai, ownerId: business.ownerId),
+                    ),
             ),
           ],
         ],
