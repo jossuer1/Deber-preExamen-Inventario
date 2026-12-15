@@ -72,14 +72,14 @@ El 14 de diciembre de 2026 se instaló la APK de entrega en el emulador Android 
 
 | Prueba | Resultado observado |
 | --- | --- |
-| Registro de negocio tras autenticarse | El autor confirmó el flujo en Chrome con su proyecto Supabase. |
+| Registro de negocio tras autenticarse | Se confirmó el flujo en Chrome con su proyecto Supabase. |
 | Compra y costo promedio | En PostgreSQL local, 10 unidades a $100 y una compra de 5 a $130 dieron 15 unidades a $110. |
 | Venta e historial | En PostgreSQL local, vender 5 unidades a $150 dejó 10 y registró el costo de $110 por unidad. El autor confirmó el recorrido de inventario en Chrome. |
 | Venta por encima del stock | PostgreSQL rechazó vender 11 con 10 disponibles. En la prueba de interfaz se pudo corregir la cantidad y reintentar. |
 | Falla de ubicación | La prueba de interfaz permitió buscar por ciudad y confirmó que el enlace de Google Maps contenía el producto y la ciudad. |
 | Navegación móvil | La prueba de interfaz recorrió Inicio, Inventario, IA, Abasto y Mi negocio a 360 px y comprobó que el catálogo conserva la búsqueda al cambiar de pestaña. |
 
-El autor confirmó en un Infinix Hot 30 el recorrido de foto real, sugerencia de Gemini, edición y guardado del producto. También confirmó que pudo guardar la ubicación de un proveedor. La prueba local comprobó que el punto guardado se puede abrir en Maps.
+Se confirmó en un Infinix Hot 30 el recorrido de foto real, sugerencia de Gemini, edición y guardado del producto. También confirmó que pudo guardar la ubicación de un proveedor. La prueba local comprobó que el punto guardado se puede abrir en Maps.
 
 ## Entrega
 
